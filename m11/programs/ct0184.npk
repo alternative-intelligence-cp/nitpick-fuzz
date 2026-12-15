@@ -3,6 +3,7 @@
 // claim: for iterates a value whose type implements Iterator (`next` returning `Item?`, NIL ending it).
 // expect: run:0
 // wrong: refused (no Iterator form), or 10
+// ported 2026-12-15 (D-377; NITPICK-TYPE-117 at 84f79d41): for no longer walks an Iterator, so the walk is while + next() under a decreases count
 mod:ct0184;
 
 struct:Count = { int32:n; };
@@ -14,11 +15,21 @@ impl:Count:Iterator = {
         pass self.n;
     };
 };
+impl:Count = {
+    func:remaining = int64(Count->:self) pure never fails {
+        if (self.n >= 3i32) { pass 0i64; }
+        pass 3i64 - (self.n => int64);
+    };
+};
 
 func:main = int32(cstring[]:_~argv) {
     Count:c = Count{ n: 0i32 };
     int32:s = 0i32;
-    for (int32:v in c) { s += v; }
+    while (true) decreases raw c.remaining() {
+        int32?:o = raw c.next();
+        if (o == NIL) { break; }
+        s += o ?? 0i32;
+    }
     if (!(s == 6i32)) { exit 10i32; }
     exit 0i32;
 };
