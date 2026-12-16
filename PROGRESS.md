@@ -3995,6 +3995,23 @@ A fresh VM of the same kind as sessions 2–4: `.work/` did not exist.
   `cc0059`'s reading is the manager's.) Records-only commit; nothing in `m10/`, `m11/` or `gen/` changed.
   Budget: ~0.1 pt (one l171 build).
 
+- **S110 — rule 177 as amended: `ct0184` re-coded through its generator, `ct0184b` added (nitpick-libs_48's dispatch,
+  2026-12-15).** **rule 177 (rulings l.69718, amended at l.70075) overrides S45 for a claim that a reference line at the pin retires or changes; S45, S36 and S109 stand for everything else.**
+  The claim `ct0184` (CONTROL_REFERENCE l.184 at HUNT2 `9126350`, `run:0`) is retired by l.364 at the pin `84f79d41`
+  ("A `for` over an `Iterator` is `NITPICK-TYPE-117`."). Its program stays; its expectation is now
+  `refuse:NITPICK-TYPE-117` (the old `run:0` kept in its header and in `KNOWN_DEFECTS.md`); the new row `ct0184b`
+  (l.199-203, "Walking an `Iterator` (D-377)", `run:0`, written before its first run) tests the `while ... decreases
+  raw c.remaining()` walk. The generator gained one optional claim field, `pin` (`gen/m11lib.py`, `gen/m11.py`): a
+  commit, line and quote checked against `.work/ref<commit>`, rendered only for a claim that sets it; the 3,384 other
+  claims regenerate byte-identically. This commit supersedes `03ca0ef` (the hand port). Controls (177(c)): the
+  original program still holds the `for`; `diff -r` of the regenerated `m10/` and `m11/` against `d096b82` lists
+  exactly `m11/CLAIMS.md`, `m11/EXPECT.tsv`, `m11/programs/ct0184.npk` (header) and `m11/programs/ct0184b.npk` (new);
+  one byte planted in `m11/programs/ct0100.npk` showed one more path and, removed, the four again. Run at `84f79d41`
+  (LLVM 20.1.8): `ct0184` npkc 1, `NITPICK-TYPE-117` at `ct0184.npk:23:5`; `ct0184b` exit 0 at -O0 and -O2; the `while`
+  walk in `ct0184`'s program is not refused; a measure that never falls traps 109 (`DecreasesViolated`). At fuzz's pin
+  `2e1cb4a` `ct0184` is accepted (a KNOWN FAILURE until the re-pin; `KNOWN_DEFECTS.md`), `ct0184b` exits 0.
+  Nothing else changed in `m10/`, `m11/` or any other claim.
+
 ## Log
 
 - 2026-09-25 (session 1, this branch): started at M0.1 with nothing ticked.
@@ -4328,3 +4345,9 @@ A fresh VM of the same kind as sessions 2–4: `.work/` did not exist.
   S45/S36 and S91/S96 (Option C) the respellings were reverted and the move recorded instead (`KNOWN_DEFECTS.md`
   DEF-373/DEF-367; S109). Records-only commit; no program, expectation or generator changed. Parked again for
   M16 (after DEF-318…DEF-323's landing).
+
+- 2026-12-15 (nitpick-libs_48's worker, rule 177 as amended): re-coded `ct0184` through `gen/m11_claims/control.py`
+  (expectation `refuse:NITPICK-TYPE-117`, pin `84f79d41` l.364 beside HUNT2 l.184) and added `ct0184b` (l.199-203,
+  `run:0`) with the generator's optional `pin` field; regenerated; the changed paths equal the named four; supersedes
+  `03ca0ef`; `KNOWN_DEFECTS.md` records the old and new expectations and the known failure of `ct0184` at `2e1cb4a`;
+  S110.

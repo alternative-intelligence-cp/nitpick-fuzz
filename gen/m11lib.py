@@ -47,6 +47,15 @@ A claim:
     fixed   set only after the first run, by the session: why the program's TEXT
             changed (a spelling of its own, not the claim's); the expectation
             never changes (PROGRESS.md S36, S45)
+    pin     None, or a dict {commit, line, last, quote, only, was}: the claim also
+            reads the reference at a later compiler commit (rule 177 as amended,
+            rulings l.70075; PROGRESS.md S110). `commit` names `.work/ref<commit>`
+            (the reference's tree at that commit, built like .work/hunt2), `line`
+            (to `last`, optional) and `quote` locate the text there (checked);
+            `only` True means the claim quotes ONLY that text (its HUNT2 `line`
+            then serves just the id and the coverage, and `quote` is the pin's);
+            `was` is the expectation the HUNT2 text gave, kept in the record when
+            the pin's text retires it. Rendered only for a claim that sets it.
 
   excluded(doc, line, reason)
     a table (its header row at `line`) whose body rows are not claims, e.g. a
@@ -112,10 +121,10 @@ EXPECT_RE = re.compile(r"^(run:\d+|trap:[A-Za-z]+|refuse|refuse:(NITPICK-)?[A-Z]
 
 
 def claim(cid, doc, line, quote, kind, text, expect=None, src=None, files=None, sh=None,
-          heap=None, fs=True, wrong="", untestable=None, m10=None, note="", fixed=""):
+          heap=None, fs=True, wrong="", untestable=None, m10=None, note="", fixed="", pin=None):
     CLAIMS.append(dict(id=cid, doc=doc, line=line, quote=quote, kind=kind, text=text,
                        expect=expect, src=src, files=files or {}, sh=sh, heap=heap, fs=fs,
-                       wrong=wrong, untestable=untestable, m10=m10, note=note, fixed=fixed,
+                       wrong=wrong, untestable=untestable, m10=m10, note=note, fixed=fixed, pin=pin,
                        module=_MODULE[0]))
 
 

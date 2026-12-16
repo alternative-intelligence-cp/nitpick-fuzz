@@ -399,7 +399,9 @@ claim("ct0183b", D, 183, "an array", "rule",
       m10="l25_for_over_array_in_order")
 claim("ct0184", D, 184, "value whose type implements the prelude trait `Iterator`", "rule",
       "for iterates a value whose type implements Iterator (`next` returning `Item?`, NIL ending it).",
-      expect="run:0",
+      expect="refuse:NITPICK-TYPE-117",
+      pin=dict(commit="84f79d41", line=364, quote="A `for` over an `Iterator` is `NITPICK-TYPE-117`.",
+               was="run:0"),
       src=main_("""    Count:c = Count{ n: 0i32 };
     int32:s = 0i32;
     for (int32:v in c) { s += v; }
@@ -413,7 +415,37 @@ impl:Count:Iterator = {
         pass self.n;
     };
 };"""),
-      wrong="refused (no Iterator form), or 10")
+      wrong="accepted and run (the retired for form walks it, exit 0 or 10)")
+# rule 177 as amended (rulings l.70075): the pin retires the HUNT2 text of ct0184; the claim above keeps its
+# program and takes the pin's refusal; this row tests what the reference now says (l.199-203 at 84f79d41).
+claim("ct0184b", D, 184, "A `for` doesn't walk an `Iterator` (§2.3,", "rule",
+      "A while (true) walks an Iterator by calling next by hand, naming a pure never fails count of the items left as its decreases measure (D-377).",
+      expect="run:0",
+      pin=dict(commit="84f79d41", line=199, last=203, only=True),
+      src=main_("""    Count:c = Count{ n: 0i32 };
+    int32:s = 0i32;
+    while (true) decreases raw c.remaining() {
+        int32?:o = raw c.next();
+        if (o == NIL) { break; }
+        s += o ?? 0i32;
+    }
+%s
+    exit 0i32;""" % chk("s == 6i32"), """struct:Count = { int32:n; };
+impl:Count:Iterator = {
+    assoc:Item = int32;
+    func:next = int32?(Self->:self) never fails {
+        if (self.n >= 3i32) { pass NIL; }
+        self.n = self.n + 1i32;
+        pass self.n;
+    };
+};
+impl:Count = {
+    func:remaining = int64(Count->:self) pure never fails {
+        if (self.n >= 3i32) { pass 0i64; }
+        pass 3i64 - (self.n => int64);
+    };
+};"""),
+      wrong="refused, a trap (109) from a measure that does not fall, or 10")
 claim("ct0187", D, 187, "Anything else is refused at the checker by", "rule",
       "A for binding of another type than the element's is refused by name, TYPE-033.",
       m10="l28_for_binding_type_mismatch")

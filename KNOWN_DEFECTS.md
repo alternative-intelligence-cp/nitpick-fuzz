@@ -445,6 +445,28 @@ expectations stand, and the move is recorded here on DEF-246's model (the fuzzer
 - **`cc0059.npk:16`** (`?! 9tbb32`) — `NITPICK-TYPE-007` from 169, the old `:62` trap spelling (pre-D-179). The
   corrected spelling is `?! E9` with `error:E9;` and a `failsafe (E9)` arm (D-179 / REACH-002). Option C's.
 
+## Rule 177 as amended (rulings l.70075): `ct0184` re-coded, with a new `ct0184b` (2026-12-15)
+
+The compiler's `meta/specs/CONTROL_REFERENCE.md` at `84f79d41` retires a claim that HUNT2 `9126350` made. By rule 177
+(rulings l.69718, amended at l.70075) the claim is re-coded through its generator (`gen/m11_claims/control.py`,
+`gen/m11lib.py`, `gen/m11.py`, then `python3 gen/m11.py`), never by hand in `m11/`; the original program stays; its
+expectation becomes the reference's at the pin; a new row tests what the reference now says; each row names the
+reference commit it quotes. This supersedes `03ca0ef`, which had ported the program to a `while` by hand and kept `run:0`.
+
+| claim | HUNT2 `9126350` text and old expectation | `84f79d41` text and new expectation |
+|---|---|---|
+| `ct0184` (`m11/programs/ct0184.npk`, the `for (int32:v in c)` program, unchanged) | CONTROL_REFERENCE l.184: "a value whose type implements the prelude trait `Iterator`" is a `for` form; **`run:0`** | l.364: "A `for` over an `Iterator` is `NITPICK-TYPE-117`."; **`refuse:NITPICK-TYPE-117`** (printed at `ct0184.npk:23:5` by `84f79d41`'s `npkc`, exit 1) |
+| `ct0184b` (`m11/programs/ct0184b.npk`, new) | no HUNT2 text | l.199-203, "Walking an `Iterator` (D-377)": a `while (true) decreases raw c.remaining()` walk with `func:remaining = int64(Count->:self) pure never fails`; **`run:0`** (written before its first run, S36) |
+
+The old claim's text (`for iterates a value whose type implements Iterator`) and its old `run:0` are kept in
+`ct0184`'s own header (`// was: run:0 at HUNT2 9126350`) and in this table, not erased.
+
+- **KNOWN FAILURE at fuzz's current pin `2e1cb4a`: the row `ct0184`, expectation `refuse:NITPICK-TYPE-117`.**
+  `2e1cb4a` predates D-377 and still accepts a `for` over an `Iterator` (npkc 0, exit 0 at -O0 and -O2), so the row
+  fails there as `accepted`. It stays known until fuzz re-pins to `84f79d41`, which happens only after all 35 claim rows
+  that `84f79d41` NEWLY REFUSES are re-coded under rule 177. Every fuzz run at `2e1cb4a` counts `ct0184` as known, not
+  as a new failure (nitpick-libs_48's relay of management's ruling, 2026-12-15). `ct0184b` passes at both pins.
+
 ## Other known defects, for deduplication only (not in `known/`)
 
 - **DEF-95** — a literal-step `till`/`loop` demanded a spurious `(BadStep)` arm.

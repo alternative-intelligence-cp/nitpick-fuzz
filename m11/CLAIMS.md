@@ -10,7 +10,7 @@ answer), `refuse[:CODE]` (npkc 1), `compile` (npkc 0 and both legs build),
 `ir:RE`/`ir!:RE` (the emitted IR does/does not match), `sh:N` (a script's exit).
 A trap exits its `failsafe` arm's code: HeapBadRequest 91, HeapOom 92, IntOverflow 93, OutOfBounds 94, Unreachable 95, WildLeak 96, DivByZero 97, DivOverflow 98, StaleHandle 100, DeadlineExceeded 101, ChannelClosed 102, DriverLeak 103, IoEof 104, WouldBlock 105, StackExhausted 106, MachineFault 107, LimitViolated 108, DecreasesViolated 109, TbbErr 110, ShiftRange 111, CastRange 112, BadStep 113, BorrowOverlap 114, RequiresViolated 115, EnsuresViolated 116, InvariantViolated 117, Interrupted 118, NotFound 119, Exists 120, CrossDevice 121, BadPath 122.
 
-**3385 claims: 2872 testable, 513 untestable** (each with its reason).
+**3386 claims: 2873 testable, 513 untestable** (each with its reason).
 
 | reference | claims | examples | rows | rules | testable | untestable |
 |---|---|---|---|---|---|---|
@@ -18,7 +18,7 @@ A trap exits its `failsafe` arm's code: HeapBadRequest 91, HeapOom 92, IntOverfl
 | BUILD | 97 | 4 | 26 | 67 | 38 | 59 |
 | BUILTIN | 227 | 2 | 109 | 116 | 194 | 33 |
 | CONCURRENCY | 152 | 11 | 21 | 120 | 122 | 30 |
-| CONTROL | 110 | 14 | 7 | 89 | 108 | 2 |
+| CONTROL | 111 | 14 | 7 | 90 | 109 | 2 |
 | IO | 78 | 5 | 9 | 64 | 67 | 11 |
 | LEXICAL | 184 | 9 | 34 | 141 | 181 | 3 |
 | MACRO | 124 | 13 | 34 | 77 | 119 | 5 |
@@ -809,7 +809,8 @@ Tables whose rows are not claims:
 | `ct0181` | 181 | rule | “there is no `auto`, `var`, or `let`” | There is no `let`: an inferred declaration is refused. | `refuse` |
 | `ct0183` | 183 | rule | “a range, a slice, an array, or a” | for iterates a slice. | `run:0` |
 | `ct0183b` | 183 | rule | “an array” | for iterates an array in order. | `run:0` (M10 `l25_for_over_array_in_order`) |
-| `ct0184` | 184 | rule | “value whose type implements the prelude trait `Iterator`” | for iterates a value whose type implements Iterator (`next` returning `Item?`, NIL ending it). | `run:0` |
+| `ct0184` | 184 | rule | “value whose type implements the prelude trait `Iterator`” (HUNT2); at `84f79d41` l.364: “A `for` over an `Iterator` is `NITPICK-TYPE-117`.” | for iterates a value whose type implements Iterator (`next` returning `Item?`, NIL ending it). | `refuse:NITPICK-TYPE-117` (was `run:0` at HUNT2) |
+| `ct0184b` | 184 | rule | at `84f79d41` l.199-203: “A `for` doesn't walk an `Iterator` (§2.3,” | A while (true) walks an Iterator by calling next by hand, naming a pure never fails count of the items left as its decreases measure (D-377). | `run:0` |
 | `ct0187` | 187 | rule | “Anything else is refused at the checker by” | A for binding of another type than the element's is refused by name, TYPE-033. | `refuse:NITPICK-TYPE-033` (M10 `l28_for_binding_type_mismatch`) |
 | `ct0191` | 191 | rule | “expose it inside the block via the special `$` keyword” | loop and till expose the counter as `$`. | `run:0` (M10 `l12_loop_ascending`) |
 | `ct0193` | 193 | rule | “inside a `Rules`” | Inside a Rules body `$` is the subject. | `run:0` |

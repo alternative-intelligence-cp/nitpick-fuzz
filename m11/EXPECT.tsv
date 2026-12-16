@@ -649,7 +649,8 @@ ct0172	CONTROL	172	rule	m11/programs/ct0172.npk	refuse	-
 ct0181	CONTROL	181	rule	m11/programs/ct0181.npk	refuse	-
 ct0183	CONTROL	183	rule	m11/programs/ct0183.npk	run:0	-
 ct0183b	CONTROL	183	rule	m10/programs/l25_for_over_array_in_order.npk	run:0	-
-ct0184	CONTROL	184	rule	m11/programs/ct0184.npk	run:0	-
+ct0184	CONTROL	184	rule	m11/programs/ct0184.npk	refuse:NITPICK-TYPE-117	-
+ct0184b	CONTROL	184	rule	m11/programs/ct0184b.npk	run:0	-
 ct0187	CONTROL	187	rule	m10/programs/l28_for_binding_type_mismatch.npk	refuse:NITPICK-TYPE-033	-
 ct0191	CONTROL	191	rule	m10/programs/l12_loop_ascending.npk	run:0	-
 ct0193	CONTROL	193	rule	m11/programs/ct0193.npk	run:0	-

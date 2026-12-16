@@ -76,8 +76,19 @@ def check(docs, rng):
         if not c["id"].startswith(pre) or c["id"][2:6] != "%04d" % c["line"]:
             errs.append("%s: the id must be %s%04d[letter]" % (where, pre, c["line"]))
         dl = lines[c["doc"]]
-        if not (1 <= c["line"] <= len(dl)) or c["quote"] not in dl[c["line"] - 1]:
+        pin = c.get("pin")
+        if not (pin and pin.get("only")) and \
+                (not (1 <= c["line"] <= len(dl)) or c["quote"] not in dl[c["line"] - 1]):
             errs.append("%s: quote %r not on %s line %d" % (where, c["quote"][:60], c["doc"], c["line"]))
+        if pin:
+            try:
+                pl = L.doc_lines(c["doc"], "ref" + pin["commit"])
+                pq = pin.get("quote", c["quote"])
+                if not (1 <= pin["line"] <= len(pl)) or pq not in pl[pin["line"] - 1]:
+                    errs.append("%s: pin quote %r not on %s line %d at %s" % (
+                        where, pq[:60], c["doc"], pin["line"], pin["commit"]))
+            except OSError as e:
+                errs.append("%s: no reference tree .work/ref%s (%s)" % (where, pin["commit"], e.strerror))
         if c["kind"] not in ("example", "row", "rule"):
             errs.append("%s: kind %r" % (where, c["kind"]))
         if not any(a <= c["line"] <= b for a, b in L.covered_ranges(c["doc"], c["module"])):
@@ -144,12 +155,27 @@ def md(s):
     return (s or "").replace("|", "\\|").replace("\n", " ")
 
 
+def pin_span(p):
+    return "%d" % p["line"] + ("-%d" % p["last"] if p.get("last") else "")
+
+
 def render_program(c):
-    head = ["// M11 %s -- %s:%d (%s)" % (c["id"], L.DOCS[c["doc"]][1], c["line"], c["kind"]),
-            "// quote: " + c["quote"].strip(),
-            "// claim: " + c["text"],
-            "// expect: " + c["expect"] + (("   heap " + c["heap"]) if c["heap"] else ""),
-            "// wrong: " + (c["wrong"] or "-")]
+    pin = c.get("pin")
+    if pin and pin.get("only"):
+        head = ["// M11 %s -- %s:%s at %s (%s)" % (c["id"], L.DOCS[c["doc"]][1], pin_span(pin),
+                                                    pin["commit"], c["kind"]),
+                "// quote: " + c["quote"].strip()]
+    else:
+        head = ["// M11 %s -- %s:%d (%s)" % (c["id"], L.DOCS[c["doc"]][1], c["line"], c["kind"]),
+                "// quote: " + c["quote"].strip()]
+        if pin:
+            head.append("// pin %s %s:%s: %s" % (pin["commit"], L.DOCS[c["doc"]][1], pin_span(pin),
+                                                pin["quote"].strip()))
+    head += ["// claim: " + c["text"],
+             "// expect: " + c["expect"] + (("   heap " + c["heap"]) if c["heap"] else "")]
+    if pin and pin.get("was"):
+        head.append("// was: %s at HUNT2 9126350 (rule 177: the pin's text retires it)" % pin["was"])
+    head.append("// wrong: " + (c["wrong"] or "-"))
     src = c["src"]
     body = "\n".join(head) + "\n"
     if not re.search(r"^mod:%s;" % c["id"], src, re.M):
@@ -259,8 +285,16 @@ def write(docs, out=OUT):
             else:
                 exp = "`%s`" % c["expect"] + (" heap `%s`" % c["heap"] if c["heap"] else "") + \
                       (" (M10 `%s`)" % c["m10"] if c["m10"] else "")
-            Lh.append("| `%s` | %d | %s | “%s” | %s | %s |" % (
-                c["id"], c["line"], c["kind"], md(c["quote"].strip()), md(c["text"]), exp))
+            q = "“%s”" % md(c["quote"].strip())
+            pin = c.get("pin")
+            if pin and pin.get("only"):
+                q = "at `%s` l.%s: %s" % (pin["commit"], pin_span(pin), q)
+            elif pin:
+                q += " (HUNT2); at `%s` l.%s: “%s”" % (pin["commit"], pin_span(pin), md(pin["quote"].strip()))
+                if pin.get("was"):
+                    exp += " (was `%s` at HUNT2)" % pin["was"]
+            Lh.append("| `%s` | %d | %s | %s | %s | %s |" % (
+                c["id"], c["line"], c["kind"], q, md(c["text"]), exp))
         ex = [e for e in L.EXCLUDED if e["doc"] == d]
         if ex:
             Lh += ["", "Tables whose rows are not claims:", ""]
