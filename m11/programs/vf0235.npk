@@ -9,7 +9,7 @@ func:peek = int64(string->:p) never fails { pass p.len; };
 
 func:main = int32(cstring[]:_~argv) {
     string:d = string_concat("hello", " world");
-    string:s = string_from_bytes(d.ptr, 5i64);
+    string:s = string_from_bytes(d.ptr =>! wild uint8->, 5i64);
     int64:n = raw peek(@d);
     if (n != 11i64) { exit 10i32; }
     if (s.len != 5i64) { exit 11i32; }

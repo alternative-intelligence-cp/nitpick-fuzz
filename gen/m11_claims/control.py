@@ -649,6 +649,12 @@ claim("ct0326", D, 326, "if `expr` is an error the enclosing function returns im
       m10="r03_relay_returns_at_once")
 claim("ct0332", D, 332, "the literal form, the only way to return a value", "rule",
       "`return Result{ … };` returns a value and an error simultaneously.",
+      # rule 177 as amended (top_15's P-2 scope, 21:58:11): follows r10_result_literal_both into
+      # refuse:NITPICK-TYPE-101; this CONTROL sentence (l.537-538 at the pin) is STALE text, ruled so by
+      # management_169 (rulings l.71497); the rule is DEF-373's, TYPE l.1655-1659
+      pin=dict(commit="84f79d41", line=537, quote="the literal form, the only way to return a value", was="run:0",
+               also=[dict(doc="TYPE", line=1655, quote="A literal writes ONE field: the both form is retired"),
+                     dict(doc="TYPE", line=1659, quote="A literal naming both is `NITPICK-TYPE-101` at the literal")]),
       m10="r10_result_literal_both")
 claim("ct0334", D, 334, "**Every path of a function body ends in one of these", "rule",
       "Every path of a function body ends in pass, fail, exit or a trap: an empty body is FLOW-001.",

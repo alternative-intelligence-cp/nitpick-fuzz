@@ -85,12 +85,24 @@ echo "npkc --guard-pages: $rc"; head -3 out.txt
       wrong="npkc refuses the flag")
 claim("ty1203", D, 1203, "**Indexing a pointer** (`p[i]`) is the i-th `T` in memory from `p`", "rule",
       "Indexing a pointer to a scalar is the i-th element from it: `p[2]` from `@arr[0]` is arr[2].",
-      expect="run:0",
+      expect="refuse:NITPICK-TYPE-106",
+      pin=dict(commit="84f79d41", line=1498, quote="are refused unless `k` is the constant 0", was="run:0"),
       src=prog_("""    int32[4]:arr = [1i32, 2i32, 3i32, 4i32];
     int32->:p = @arr[0i64];
     if (p[raw v64(2i64)] != 3i32) { exit 10i32; }
     exit 0i32;"""),
       wrong="refused, or 10")
+claim("ty1203b", D, 1203, "**So it belongs to", "rule",
+      "A pointer of `wild` provenance keeps indexing (`p[2]` is the third element); a plain pointer is indexed "
+      "only at the constant 0.",
+      expect="run:0", pin=dict(commit="84f79d41", line=1496, last=1499, only=True),
+      src=prog_("""    int32[4]:arr = [1i32, 2i32, 3i32, 4i32];
+    int32->:p0 = @arr[0i64];
+    wild int32->:p = p0 =>! wild int32->;
+    if (p[raw v64(2i64)] != 3i32) { exit 10i32; }
+    if (p0[0i64] != 1i32) { exit 11i32; }
+    exit 0i32;"""),
+      wrong="refused (TYPE-106 at a wild pointer's index), or 10/11")
 claim("ty1205", D, 1205, "where the pointee is itself indexed** (1.5.8b step 1b, `NITPICK-TYPE-082`)", "rule",
       "Indexing a pointer to an array is TYPE-082.", expect="refuse:NITPICK-TYPE-082",
       src=prog_("""    int64[8]:arr = [1i64, 2i64, 3i64, 4i64, 5i64, 6i64, 7i64, 8i64];
@@ -128,12 +140,23 @@ claim("ty1210", D, 1210, "Here the element is spelled `(<-p)[i]`", "rule",
       wrong="refused, or 10")
 claim("ty1211", D, 1211, "pointer to a scalar or a struct keeps its indexing", "rule",
       "A pointer to a struct keeps its indexing: `q[1].f` from `@sa[0]` is sa[1].f.",
-      expect="run:0",
+      expect="refuse:NITPICK-TYPE-106",
+      pin=dict(commit="84f79d41", line=1525, quote="A pointer to a scalar or a struct keeps its indexing", was="run:0",
+               also=[dict(line=1498, quote="are refused unless `k` is the constant 0")]),
       src=prog_("""    S[2]:sa = [S{ f: 1i32 }, S{ f: 2i32 }];
     S->:q = @sa[0i64];
     if (q[raw v64(1i64)].f != 2i32) { exit 10i32; }
     exit 0i32;""", "struct:S = { int32:f; };"),
       wrong="refused (TYPE-082), or 10")
+claim("ty1211b", D, 1211, "**So it belongs to", "rule",
+      "A pointer of `wild` provenance to a struct keeps its indexing: `q[1].f` from `@sa[0]` is sa[1].f.",
+      expect="run:0", pin=dict(commit="84f79d41", line=1496, last=1499, only=True),
+      src=prog_("""    S[2]:sa = [S{ f: 1i32 }, S{ f: 2i32 }];
+    S->:q0 = @sa[0i64];
+    wild S->:q = q0 =>! wild S->;
+    if (q[raw v64(1i64)].f != 2i32) { exit 10i32; }
+    exit 0i32;""", "struct:S = { int32:f; };"),
+      wrong="refused (TYPE-106 or TYPE-082), or 10")
 
 # ================================================================== 11.1 Optional
 claim("ty1219", D, 1219, "```llvm", "example",
@@ -387,7 +410,13 @@ claim("ty1331", D, 1331, "| `fail(errCode);` | `return Result{err: errCode, valu
     exit 0i32;""", ERRS + "\nfunc:m11f = int32() {\n    fail(E1);\n};"),
       wrong="refused (the parenthesised form), or 10/11")
 claim("ty1332", D, 1332, "| `return Result{err: errCode, value: retVal};` | (literal, no desugar) |", "row",
-      "`return Result{err: e, value: v};` returns both.", m10="r10_result_literal_both")
+      "`return Result{err: e, value: v};` returns both.",
+      # rule 177 as amended (top_15's P-2 scope, 21:58:11): follows r10_result_literal_both into
+      # refuse:NITPICK-TYPE-101; this table row is RETIRED at the pin (TYPE l.1655-1659, DEF-373)
+      pin=dict(commit="84f79d41", line=1655, last=1659, quote="A literal writes ONE field: the both form is retired",
+               was="run:0",
+               also=[dict(line=1659, quote="A literal naming both is `NITPICK-TYPE-101` at the literal")]),
+      m10="r10_result_literal_both")
 claim("ty1337", D, 1337, "`0i32` is not assignable to a `tbb32`, there being no implicit conversion", "rule",
       "There is no implicit conversion from int32 to tbb32: `tbb32:t = 0i32;` is refused.", expect="refuse",
       src=prog_("""    tbb32:t = 0i32;
@@ -400,7 +429,14 @@ claim("ty1340b", D, 1340, "**Either field may be omitted**", "rule",
       "A Result literal with only `err` is that error.", m10="d08_result_literal_omits_value")
 claim("ty1343", D, 1343, "order is free**", "rule",
       "Field order is free: `Result{value: v, err: e}` and `Result{err: e, value: v}` are the same.",
-      expect="run:0",
+      # rule 177 as amended, P-2 amended (top_15 21:51:05): DEF-373 retired the both form (TYPE l.1655-1659 at
+      # 84f79d41); management_169's rulings l.71497 settled CONTROL l.537-538 and the order sentence as stale text
+      expect="refuse:NITPICK-TYPE-101",
+      pin=dict(commit="84f79d41", line=1675, quote="landing 171: a literal writes ONE field since DEF-373 retired the both form",
+               was="run:0",
+               also=[dict(line=1676, quote="so the order sentence describes the retired form"),
+                     dict(line=1655, quote="A literal writes ONE field: the both form is retired"),
+                     dict(line=1659, quote="A literal naming both is `NITPICK-TYPE-101` at the literal")]),
       src=prog_("""    Result<int32>:a = m11a();
     Result<int32>:b = m11b();
     if (!(a.is_error)) { exit 10i32; }
@@ -411,6 +447,20 @@ claim("ty1343", D, 1343, "order is free**", "rule",
 func:m11a = int32() { return Result{ value: 3i32, err: E1 }; };
 func:m11b = int32() { return Result{ err: E1, value: 3i32 }; };"""),
       wrong="refused (one order), or 10-12")
+claim("ty1343b", D, 1343, "**Either field may be omitted**", "rule",
+      "A Result literal writes one field: `Result{ value: v }` is a success carrying v and `Result{ err: e }` "
+      "is that error.",
+      expect="run:0", pin=dict(commit="84f79d41", line=1670, last=1674, only=True),
+      src=prog_("""    Result<int32>:a = m11a();
+    Result<int32>:b = m11b();
+    if (a.is_error) { exit 10i32; }
+    if (!(b.is_error)) { exit 11i32; }
+    if (b.err != E1) { exit 12i32; }
+    if (a.value != 3i32) { exit 13i32; }
+    exit 0i32;""", ERRS + """
+func:m11a = int32() { return Result{ value: 3i32 }; };
+func:m11b = int32() { return Result{ err: E1 }; };"""),
+      wrong="refused (a one-field literal), or 10-13")
 claim("ty1346", D, 1346, "**There is no `is_error` field to write** (D-069)", "rule",
       "There is no `is_error` field to write: a literal naming it is refused.", expect="refuse",
       src=prog_("""    Result<int32>:r = m11a();

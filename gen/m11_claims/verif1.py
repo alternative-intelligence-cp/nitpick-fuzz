@@ -2849,3 +2849,14 @@ refix("vf0138b", "a refinement leads a Rules block's list (`{ limit<r>, clause }
 refix("vf0306", "its inline filter matched main's rows by `vf0306.main`, but main's symbol is `@main` "
       "(both counts read 0 in runs 1 and 2): the filter is `$6 == \"@main\"`",
       [('index($6, "vf0306.main") > 0', '$6 == "@main"')], field="sh")
+
+
+# ------------------------------------------------------------------ 84f79d41 (rule 177 as amended: batch (b), PROGRESS.md S112)
+refix("vf0233", "84f79d41: the count 5 is not the header's own `.len`, so `b.s.ptr` enters `string_from_bytes` "
+      "through the written cast `b.s.ptr =>! wild uint8->` (BUILTIN:135, D-223); the view is rooted at the "
+      "header as before (BUILTIN:430)",
+      [("string_from_bytes(b.s.ptr, 5i64)", "string_from_bytes(b.s.ptr =>! wild uint8->, 5i64)")])
+refix("vf0235", "84f79d41: the count 5 is not the header's own `.len`, so `d.ptr` enters `string_from_bytes` "
+      "through the written cast `d.ptr =>! wild uint8->` (BUILTIN:135, D-223); the view is rooted at the "
+      "header as before (BUILTIN:430)",
+      [("string_from_bytes(d.ptr, 5i64)", "string_from_bytes(d.ptr =>! wild uint8->, 5i64)")])

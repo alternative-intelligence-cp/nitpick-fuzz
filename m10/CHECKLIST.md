@@ -15,7 +15,7 @@ Paths are the compiler's `meta/specs/`.
 - **Wrong** is what an implementation that gets the claim wrong would answer: the item is a
   case the wrong implementation gets wrong.
 
-**229 items: 223 testable, 6 untestable** (each with its reason, at the end).
+**230 items: 224 testable, 6 untestable** (each with its reason, at the end).
 
 ## defaults and zero values (16)
 
@@ -210,7 +210,7 @@ Paths are the compiler's `meta/specs/`.
 | `w11_defer_inner_scope_first` | a `defer` in an inner block | An inner block's defers run at the inner block's end, before the code after it. | CONTROL_REFERENCE:382 / 371 — “LIFO, innermost scope first.” | run:0 | the inner defer deferred to the function's end (exit 10) |
 | `w12_exit_code_read_before_defer` | `exit code` with a `defer` that changes `code` | `exit`'s code is read at the statement; the defers run after. | DECISIONS:9852 / 9837 — “**`fail` and `exit` follow the same rule** — the code is read at the statement,” | run:3 | the defer's value taken: exit 4 |
 
-## `Result`, `?|`, `?!`, `relay` (10)
+## `Result`, `?|`, `?!`, `relay` (11)
 
 | id | case | claim | reference (HUNT2 line / base line) | expected | wrong |
 |---|---|---|---|---|---|
@@ -223,7 +223,8 @@ Paths are the compiler's `meta/specs/`.
 | `r07_value_without_check_refused` | `r.value` read with no check of `r.is_error` | `.value` may not be read without first checking `.is_error` (or an unwrap operator). | TYPE_REFERENCE:1369 / 1359 — “The compiler WILL NOT allow accessing `.value` without first checking `.is_error`” | refuse | accepted: the failure's zeroed value read as 0 (exit 10) |
 | `r08_raw_on_fallible_refused` | `raw f()` where `f` may fail | `raw` is licensed only on a `never fails` callee (TYPE-042). | TYPE_REFERENCE:1382 / 1372 — “> - `raw` = unwrap a `Result<T>`'s value. **D-163 (settled; the licence is ON — `NITPICK-TYPE-042`)**: licensed only” | refuse:NITPICK-TYPE-042 | accepted: an unchecked read of the zeroed value (exit 10) |
 | `r09_discard_of_result_refused` | `discard(f());` where `f` returns a Result | `discard` takes a value, never a `Result`. | TYPE_REFERENCE:1388 / 1378 — “> - `discard` = "I have this value/param and will not use it" — takes a VALUE,” | refuse | accepted: the error silently discarded (exit 0) |
-| `r10_result_literal_both` | `return Result{ err: E1, value: 3 }` | The literal form returns a value and an error at once; it is an error. | CONTROL_REFERENCE:332 / 332 — “the literal form, the only way to return a value”<br>TYPE_REFERENCE:1332 / 1322 — “\| `return Result{err: errCode, value: retVal};` \| (literal, no desugar) \| Special: return both value AND error \|” | run:0 | the value taken over the error (11) |
+| `r10_result_literal_both` | `return Result{ err: E1, value: 3 }` | The literal form returns a value and an error at once; it is an error. *Rule 177 as amended (top_15's P-2 amended, management_169's rulings l.71497): at 84f79d41 DEF-373 retired the both form (TYPE l.1655-1659: a literal naming both is NITPICK-TYPE-101 at the literal), and CONTROL l.537-538 at the pin ("the literal form, the only way to return a value and an error simultaneously") and the retired TYPE l.1332 table row are STALE text; the program stays, r10b tests what the rule says now.* | CONTROL_REFERENCE:332 / 332 — “the literal form, the only way to return a value”<br>TYPE_REFERENCE:1332 / 1322 — “\| `return Result{err: errCode, value: retVal};` \| (literal, no desugar) \| Special: return both value AND error \|” | refuse:NITPICK-TYPE-101<br>base: run:0<br>pin `84f79d41` TYPE_REFERENCE:1659: “A literal naming both is `NITPICK-TYPE-101` at the literal” (was `run:0` at HUNT2) | the value taken over the error (11) |
+| `r10b_result_literal_one_field` | `return Result{ err: E1 }` | A Result literal writes one field: `Result{ err: E1 }` is that error. *New row for r10 (rule 177 as amended): TYPE l.1655-1659 at 84f79d41, DEF-373; its expectation was written from that text before its first run.* | TYPE_REFERENCE:1340 / 1330 — “**Either field may be omitted**” | run:0<br>pin `84f79d41` TYPE_REFERENCE:1655: “A literal writes ONE field: the both form is retired” | the error lost (10), the wrong error (11) or a value taken over the error (12) |
 
 ## loop ranges (28)
 

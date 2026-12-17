@@ -156,7 +156,8 @@ r06_bare_call_refused	programs/r06_bare_call_refused.npk	`Result`, `?|`, `?!`, `
 r07_value_without_check_refused	programs/r07_value_without_check_refused.npk	`Result`, `?|`, `?!`, `relay`	refuse	refuse
 r08_raw_on_fallible_refused	programs/r08_raw_on_fallible_refused.npk	`Result`, `?|`, `?!`, `relay`	refuse:NITPICK-TYPE-042	refuse:NITPICK-TYPE-042
 r09_discard_of_result_refused	programs/r09_discard_of_result_refused.npk	`Result`, `?|`, `?!`, `relay`	refuse	refuse
-r10_result_literal_both	programs/r10_result_literal_both.npk	`Result`, `?|`, `?!`, `relay`	run:0	run:0
+r10_result_literal_both	programs/r10_result_literal_both.npk	`Result`, `?|`, `?!`, `relay`	refuse:NITPICK-TYPE-101	run:0
+r10b_result_literal_one_field	programs/r10b_result_literal_one_field.npk	`Result`, `?|`, `?!`, `relay`	run:0	run:0
 l01_for_inclusive	programs/l01_for_inclusive.npk	loop ranges	run:0	run:0
 l02_for_exclusive	programs/l02_for_exclusive.npk	loop ranges	run:0	run:0
 l03_for_negative_bounds	programs/l03_for_negative_bounds.npk	loop ranges	run:0	run:0

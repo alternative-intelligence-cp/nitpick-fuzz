@@ -2186,3 +2186,11 @@ _bang_frac("vf0963", WHY_D380)
 _bang_frac("vf1138", WHY_D380)
 for _cid in ("vf0962", "vf1037", "vf1137", "vf1245"):
     _bang_frac(_cid, WHY_D380, field="sh")
+
+
+# ------------------------------------------------------------------ 84f79d41 (rule 177 as amended: batch (b), PROGRESS.md S112)
+for _cid in ("vf0860f", "vf0860g"):
+    refix(_cid, "84f79d41: the count is not the header's own `.len`, so `argv[0i64].ptr` enters "
+          "`string_from_bytes` through the written cast `=>! wild uint8->` (BUILTIN:135, D-223); the guard "
+          "under test is unchanged",
+          [("string_from_bytes(argv[0i64].ptr,", "string_from_bytes(argv[0i64].ptr =>! wild uint8->,")])

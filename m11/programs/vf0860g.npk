@@ -9,7 +9,7 @@ func:v64 = int64(int64:x) never fails { pass x; };
 
 
 func:main = int32(cstring[]:argv) {
-    string:s = string_from_bytes(argv[0i64].ptr, raw v64(-1i64));
+    string:s = string_from_bytes(argv[0i64].ptr =>! wild uint8->, raw v64(-1i64));
     if (s.len > 0i64) { exit 10i32; }
     exit 11i32;
 };

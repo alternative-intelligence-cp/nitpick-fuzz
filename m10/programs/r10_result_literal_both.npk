@@ -2,7 +2,9 @@
 // claim: The literal form returns a value and an error at once; it is an error.
 // ref: meta/specs/CONTROL_REFERENCE.md:332  "the literal form, the only way to return a value"
 // ref: meta/specs/TYPE_REFERENCE.md:1332  "| `return Result{err: errCode, value: retVal};` | (literal, no desugar) | Special: return both value AND error |"
-// expect: run:0
+// pin 84f79d41 meta/specs/TYPE_REFERENCE.md:1659: A literal naming both is `NITPICK-TYPE-101` at the literal
+// expect: refuse:NITPICK-TYPE-101   (at the baseline: run:0)
+// was: run:0 at HUNT2 9126350 (rule 177: the pin's text retires it)
 // wrong: the value taken over the error (11)
 mod:r10_result_literal_both;
 

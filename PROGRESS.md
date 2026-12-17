@@ -4039,6 +4039,32 @@ A fresh VM of the same kind as sessions 2–4: `.work/` did not exist.
   AGREE and `ty1635` and `ty1646` fail as `accepted` (KNOWN FAILURES; `KNOWN_DEFECTS.md`). Nothing else changed in
   `m10/`, `m11/` or any other claim.
 
+- **S112 — rule 177 as amended, batch (b): the 14 rows with no order, re-coded through their generators
+  (nitpick-libs_53's dispatch, 2026-12-16 22:05 EST).** Five SUBJECT rows are re-coded (the program stays, the expectation
+  becomes the pin's, each with its new row, its expectation written before its first run): `bi0418c` (a `#wild_slice`
+  over a plain pointer, now `refuse:NITPICK-BORROW-011`, BUILTIN l.135 beside l.430; top_15's P-3) and `bi0418d`;
+  `bi0419b` (BUILTIN l.431 strikes the sentence by name, `refuse:NITPICK-BORROW-011`; approved at 21:52:58) and `bi0419c`;
+  `ty1745` (the buffer example, TYPE l.2128, `refuse:NITPICK-BORROW-011`) and `ty1745b`; `ty1203` and `ty1211` (a plain
+  pointer's `p[k]`, TYPE l.1498 and l.1525, `refuse:NITPICK-TYPE-106`) and `ty1203b`, `ty1211b`. By top_15's P-2 AMENDED
+  (21:51:05, on management_169's rulings l.71497, which settled CONTROL l.537-538 as stale text) `ty1343` and the m10 item
+  `r10_result_literal_both` are re-coded the same way, `refuse:NITPICK-TYPE-101` (TYPE l.1655-1659, DEF-373), with
+  `ty1343b` and the new m10 item `r10b_result_literal_one_field` (`run:0`); the m11 claims `ct0332` (its CONTROL sentence is
+  the stale one) and `ty1332` (its TYPE l.1332 row is retired) follow r10 into the same expectation (top_15, 21:58:11);
+  `m10`'s `item()` gained an optional `pin` (control: with no item using it, `gen/m10.py` regenerated `m10/` byte-equal to
+  `b7b1581`'s). Six INCIDENTAL rows are re-spelled through `refix`, expectation unchanged: `ty0399b`, `vf0233`, `vf0235`,
+  `vf0860f`, `vf0860g` (the cstring or header `.ptr` crossing of `string_from_bytes` written `=>! wild uint8->`, BUILTIN
+  l.135; their subjects the cstring's NUL, the borrow path and the emitter's length guard) and `me0394` (the `||` guard
+  of DEF-399 nested, the live rules' way out; its subject the stale-handle error). `bi0148c` is NO CHANGE (top_15,
+  21:52:58): it passes at the pin by BUILTIN l.135 (DEF-423), not D-187's wording, was a KNOWN FAILURE at `2e1cb4a`
+  (accepted) and the re-pin clears it. Controls (177(c)): each program holds its claim's construct and the new spelling;
+  `diff -rq` of the regenerated `m10/` and `m11/` against `b7b1581` lists exactly the 24 named paths (written before the
+  m11 regeneration; m10's four had been regenerated once before the list was written, a slip recorded in EVIDENCE_b), and
+  one byte planted in `m11/programs/ct0100.npk` showed one more path and, removed, the 24 again. Run at `84f79d41` and
+  `2e1cb4a` (LLVM 20.1.8, the runner's judge; 21 m11 ids and 2 m10 items): at `84f79d41` all 23 AGREE at the first run
+  (every re-code refused with its named code, npkc 1); at `2e1cb4a` the ten re-coded rows fail as `accepted` (KNOWN
+  FAILURES; `KNOWN_DEFECTS.md`) and the rest AGREE. The new rows and the six re-spelled rows agree at both pins. Nothing
+  else changed in `m10/`, `m11/` or any other claim.
+
 ## Log
 
 - 2026-09-25 (session 1, this branch): started at M0.1 with nothing ticked.
@@ -4384,3 +4410,10 @@ A fresh VM of the same kind as sessions 2–4: `.work/` did not exist.
   `ty1635b`, `ty1646c`; re-spelled the incidental `raw vN(K) => fracN` of 18 rows and, measured first, of the four
   `sh:0` claims, through `refix`; the generator's `pin` gained `doc` and `also`; regenerated; the changed paths equal
   the 28 named; `KNOWN_DEFECTS.md` records the old and new expectations and the known failures at `2e1cb4a`; S111.
+
+- 2026-12-16 (nitpick-libs_53's worker, rule 177 as amended, batch (b)): re-coded `bi0418c`, `bi0419b`, `ty1745`,
+  `ty1203`, `ty1211`, `ty1343` and the m10 item `r10_result_literal_both` (with `ct0332`, `ty1332` following) and added
+  `bi0418d`, `bi0419c`, `ty1745b`, `ty1203b`, `ty1211b`, `ty1343b` and `r10b_result_literal_one_field`; re-spelled
+  `ty0399b`, `vf0233`, `vf0235`, `vf0860f`, `vf0860g` and `me0394` through `refix`; `bi0148c` unchanged; `m10`'s `item()`
+  gained `pin`; regenerated; the changed paths equal the 24 named; `KNOWN_DEFECTS.md` records the old and new
+  expectations and the known failures at `2e1cb4a`; S112.

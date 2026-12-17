@@ -2514,3 +2514,12 @@ refix("ty0476b", "run 1 and run 2: a literal of 2^64 - 1 is outside the 64-bit l
         "    if (u != (18446744073709551615u64 => uint256)) { exit 11i32; }",
         "    uint64:mx = raw vu64(0u64) -% 1u64;\n    uint256:u = mx => uint256;\n"
         "    if ((u / 2u256) != (9223372036854775807u64 => uint256)) { exit 11i32; }")])
+
+
+# ------------------------------------------------------------------ 84f79d41 (rule 177 as amended: batch (b), PROGRESS.md S112)
+refix("ty0399b", "run 1: a cstring's `.ptr` is `uint8->`, not `char8->` (TYPE-007); run 2: a borrow cannot "
+      "initialise a `wild` binding (BORROW-011, D-223): the bytes are now read through a view, "
+      "`string_from_bytes(c.ptr, c.len + 1)`, as the compiler's own len_ceiling.npk reads a cstring; "
+      "run 3 (84f79d41): the count `c.len + 1` is not the header's own `.len`, so `c.ptr` enters "
+      "`string_from_bytes` through the written cast `c.ptr =>! wild uint8->` (BUILTIN:135, D-223)",
+      [("string_from_bytes(c.ptr, c.len + 1i64)", "string_from_bytes(c.ptr =>! wild uint8->, c.len + 1i64)")])

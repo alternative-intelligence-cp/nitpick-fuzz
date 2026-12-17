@@ -10,13 +10,13 @@ answer), `refuse[:CODE]` (npkc 1), `compile` (npkc 0 and both legs build),
 `ir:RE`/`ir!:RE` (the emitted IR does/does not match), `sh:N` (a script's exit).
 A trap exits its `failsafe` arm's code: HeapBadRequest 91, HeapOom 92, IntOverflow 93, OutOfBounds 94, Unreachable 95, WildLeak 96, DivByZero 97, DivOverflow 98, StaleHandle 100, DeadlineExceeded 101, ChannelClosed 102, DriverLeak 103, IoEof 104, WouldBlock 105, StackExhausted 106, MachineFault 107, LimitViolated 108, DecreasesViolated 109, TbbErr 110, ShiftRange 111, CastRange 112, BadStep 113, BorrowOverlap 114, RequiresViolated 115, EnsuresViolated 116, InvariantViolated 117, Interrupted 118, NotFound 119, Exists 120, CrossDevice 121, BadPath 122.
 
-**3388 claims: 2875 testable, 513 untestable** (each with its reason).
+**3394 claims: 2881 testable, 513 untestable** (each with its reason).
 
 | reference | claims | examples | rows | rules | testable | untestable |
 |---|---|---|---|---|---|---|
 | AST | 202 | 8 | 116 | 78 | 181 | 21 |
 | BUILD | 97 | 4 | 26 | 67 | 38 | 59 |
-| BUILTIN | 227 | 2 | 109 | 116 | 194 | 33 |
+| BUILTIN | 229 | 2 | 109 | 118 | 196 | 33 |
 | CONCURRENCY | 152 | 11 | 21 | 120 | 122 | 30 |
 | CONTROL | 111 | 14 | 7 | 90 | 109 | 2 |
 | IO | 78 | 5 | 9 | 64 | 67 | 11 |
@@ -26,7 +26,7 @@ A trap exits its `failsafe` arm's code: HeapBadRequest 91, HeapOom 92, IntOverfl
 | MODULE | 139 | 7 | 3 | 129 | 124 | 15 |
 | OP | 159 | 0 | 87 | 72 | 157 | 2 |
 | TRAITS | 119 | 19 | 16 | 84 | 115 | 4 |
-| TYPE | 899 | 47 | 237 | 615 | 849 | 50 |
+| TYPE | 903 | 48 | 237 | 618 | 853 | 50 |
 | VERIFICATION | 716 | 11 | 146 | 559 | 473 | 243 |
 
 The line ranges extracted (each module declares its own with `covers()`; coverage
@@ -578,9 +578,11 @@ extracted:
 | `bi0417b` | 417 | row | “**Legal only in `wild` context**” | #wild_ptr is legal only in wild context: into a binding not declared `wild` it is refused (D-019's reading). | `refuse` |
 | `bi0418` | 418 | row | “\| `#wild_slice<T>(ptr, len)` \|” | #wild_slice's count is held to [0, 2^47]: a negative count traps OutOfBounds. | `trap:OutOfBounds` |
 | `bi0418b` | 418 | row | “TYPE-061 keeps it out of `pure` bodies” | #wild_slice is refused in a pure body (TYPE-061). | `refuse:NITPICK-TYPE-061` |
-| `bi0418c` | 418 | row | “STRUCK by D-315 (2026-09-23)” | #wild_slice is no longer wild-context only: a slice over a plain pointer compiles. | `run:0` |
+| `bi0418c` | 418 | row | “STRUCK by D-315 (2026-09-23)” (HUNT2); at `84f79d41` l.135: “a plain address doesn't enter one with no cast”; also BUILTIN l.430: “STRUCK by D-315” | #wild_slice is no longer wild-context only: a slice over a plain pointer compiles. | `refuse:NITPICK-BORROW-011` (was `run:0` at HUNT2) |
+| `bi0418d` | 418 | rule | at `84f79d41` l.430: “#wild_slice<uint8>(x.ptr =>! wild uint8->, n)”; also BUILTIN l.135: “a plain address doesn't enter one with no cast” | #wild_slice has no wild-context rule (D-315 stands) and a plain pointer enters it through a written cast: `u =>! wild uint8->` compiles. | `run:0` |
 | `bi0419` | 419 | row | “\| `#ptr_add<T>(ptr, offset)` \|” | #ptr_add<T>'s offset is in elements of T: #ptr_add<int64>(p, 1) advances eight bytes. | `run:0` |
-| `bi0419b` | 419 | row | “**Legal only in `wild` context** — pointer arithmetic is the manual regime's” | #ptr_add is legal only in wild context: over a buffer's pointer, outside wild, it is refused. | `refuse` |
+| `bi0419b` | 419 | row | “**Legal only in `wild` context** — pointer arithmetic is the manual regime's” (HUNT2); at `84f79d41` l.431: “the fuzz corpus's `bi0419b`, which expected the refusal the sentence promised, is overturned by the correction”; also BUILTIN l.135: “a plain address doesn't enter one with no cast” | #ptr_add is legal only in wild context: over a buffer's pointer, outside wild, it is refused. | `refuse:NITPICK-BORROW-011` (was `refuse` at HUNT2) |
+| `bi0419c` | 419 | rule | at `84f79d41` l.431: “no context rule exists or existed”; also BUILTIN l.135: “a plain address doesn't enter one with no cast” | #ptr_add has no wild-context rule (struck 2026-10-17); over a buffer's `.ptr` written `b.ptr =>! wild uint8->` and dereferenced in place it compiles outside wild context. | `run:0` |
 | `bi0420` | 420 | row | “\| `#sqrt(x)` \|” | #sqrt of a negative operand yields NaN, with no error channel. | `run:0` (M10 `f03_sqrt_of_negative`) |
 | `bi0420b` | 420 | row | “`flt32`/`flt64` only, by refusal” | #sqrt of an integer is refused. | `refuse` |
 | `bi0420c` | 420 | row | “it lowers to `llvm.sqrt.f32`/`f64`” | #sqrt lowers to the llvm.sqrt intrinsic. | `ir:@llvm\.sqrt\.f64` |
@@ -842,7 +844,7 @@ Tables whose rows are not claims:
 | `ct0324` | 324 | rule | “**`fail errCode;`** — returns an errored `Result<T>`” | `fail errCode;` returns an errored Result carrying the code. | `run:0` |
 | `ct0325` | 325 | rule | “*(expression, not a statement)* propagates” | relay propagates the same error code, verbatim. | `run:0` (M10 `r02_relay_same_error`) |
 | `ct0326` | 326 | rule | “if `expr` is an error the enclosing function returns immediately” | relay returns at once on an error. | `run:0` (M10 `r03_relay_returns_at_once`) |
-| `ct0332` | 332 | rule | “the literal form, the only way to return a value” | `return Result{ … };` returns a value and an error simultaneously. | `run:0` (M10 `r10_result_literal_both`) |
+| `ct0332` | 332 | rule | “the literal form, the only way to return a value” (HUNT2); at `84f79d41` l.537: “the literal form, the only way to return a value”; also TYPE l.1655: “A literal writes ONE field: the both form is retired”; also TYPE l.1659: “A literal naming both is `NITPICK-TYPE-101` at the literal” | `return Result{ … };` returns a value and an error simultaneously. | `refuse:NITPICK-TYPE-101` (M10 `r10_result_literal_both`) (was `run:0` at HUNT2) |
 | `ct0334` | 334 | rule | “**Every path of a function body ends in one of these” | Every path of a function body ends in pass, fail, exit or a trap: an empty body is FLOW-001. | `refuse:NITPICK-FLOW-001` (M10 `q01_empty_body`) |
 | `ct0337` | 337 | rule | “`NIL` function passes `NIL`” | A NIL function falling off its end is refused. | `refuse:NITPICK-FLOW-001` (M10 `q07_nil_function_falls_off`) |
 | `ct0338` | 338 | rule | “`main` exits” | main without exit is refused. | `refuse:NITPICK-FLOW-001` (M10 `q04_main_without_exit`) |
@@ -2493,12 +2495,14 @@ Tables whose rows are not claims:
 | `ty1190` | 1190 | rule | “The distinction between wild and” | Wild and borrow pointers lower alike: a `wild int64->` parameter and an `int64->` one are both `ptr`. | `ir:(?s)\A(?=.*?^define [^@\n]*@"?(?:[\w$]+\.)*m11w"?\(ptr(?=[\s,)]))(?=.*?^define [^@\n]*@"?(?:[\w$]+\.)*m11b"?\(ptr(?=[\s,)]))` |
 | `ty1194` | 1194 | rule | “claims `int8->` is a *fat* pointer carrying bounds” | `int8->` is not fat (the draft's claim is struck): an `int8->` parameter is one `ptr`. | `ir:(?s)\A(?=.*?^define [^@\n]*@"?(?:[\w$]+\.)*m11i"?\(ptr(?=[\s,)]))` |
 | `ty1200` | 1200 | rule | “`--guard-pages` remains available” | `--guard-pages` is available: npkc accepts it on an ordinary program. | `sh:0` |
-| `ty1203` | 1203 | rule | “**Indexing a pointer** (`p[i]`) is the i-th `T` in memory from `p`” | Indexing a pointer to a scalar is the i-th element from it: `p[2]` from `@arr[0]` is arr[2]. | `run:0` |
+| `ty1203` | 1203 | rule | “**Indexing a pointer** (`p[i]`) is the i-th `T` in memory from `p`” (HUNT2); at `84f79d41` l.1498: “are refused unless `k` is the constant 0” | Indexing a pointer to a scalar is the i-th element from it: `p[2]` from `@arr[0]` is arr[2]. | `refuse:NITPICK-TYPE-106` (was `run:0` at HUNT2) |
+| `ty1203b` | 1203 | rule | at `84f79d41` l.1496-1499: “**So it belongs to” | A pointer of `wild` provenance keeps indexing (`p[2]` is the third element); a plain pointer is indexed only at the constant 0. | `run:0` |
 | `ty1205` | 1205 | rule | “where the pointee is itself indexed** (1.5.8b step 1b, `NITPICK-TYPE-082`)” | Indexing a pointer to an array is TYPE-082. | `refuse:NITPICK-TYPE-082` |
 | `ty1206` | 1206 | rule | “That covers an array (`int64[8]->`), a slice (`T[]->`) and a `List<T>->`” | Indexing a pointer to a slice is TYPE-082. | `refuse:NITPICK-TYPE-082` |
 | `ty1206b` | 1206 | rule | “That covers an array (`int64[8]->`), a slice (`T[]->`) and a `List<T>->`” | Indexing a pointer to a List is TYPE-082. | `refuse:NITPICK-TYPE-082` |
 | `ty1210` | 1210 | rule | “Here the element is spelled `(<-p)[i]`” | The pointee's element is spelled `(<-p)[i]`. | `run:0` |
-| `ty1211` | 1211 | rule | “pointer to a scalar or a struct keeps its indexing” | A pointer to a struct keeps its indexing: `q[1].f` from `@sa[0]` is sa[1].f. | `run:0` |
+| `ty1211` | 1211 | rule | “pointer to a scalar or a struct keeps its indexing” (HUNT2); at `84f79d41` l.1525: “A pointer to a scalar or a struct keeps its indexing”; also TYPE l.1498: “are refused unless `k` is the constant 0” | A pointer to a struct keeps its indexing: `q[1].f` from `@sa[0]` is sa[1].f. | `refuse:NITPICK-TYPE-106` (was `run:0` at HUNT2) |
+| `ty1211b` | 1211 | rule | at `84f79d41` l.1496-1499: “**So it belongs to” | A pointer of `wild` provenance to a struct keeps its indexing: `q[1].f` from `@sa[0]` is sa[1].f. | `run:0` |
 | `ty1219` | 1219 | example | “```llvm” | `int32?` is 8 bytes with alignment 4 (an i8 tag padded before an i32). | `run:0` |
 | `ty1222` | 1222 | rule | “%Optional_i32 = type { i8, i32 }” | `int32?` is `{ i8, i32 }`: an `int32?` parameter has that type. | `ir:(?s)\A(?=.*?^define [^@\n]*@"?(?:[\w$]+\.)*m11o"?\(\{ ?i8, i32 ?\}(?=[\s,)]))` |
 | `ty1228` | 1228 | rule | “the value half is ZEROED, never undef” | An empty Optional is `zeroinitializer`, never `undef`: a function passing `NIL` as an `int32?` emits `zeroinitializer` and no `undef`. | `ir:(?s)^define [^@\n]*@"?(?:[\w$]+\.)*m11n"?\((?=(?:(?!\n\}).)*?zeroinitializer)(?!(?:(?!\n\}).)*?\bundef\b)` |
@@ -2535,11 +2539,12 @@ Tables whose rows are not claims:
 | `ty1320` | 1320 | rule | “%Result_i32 = type { i32, i32 }” | `Result<int32>` is `{ i32, i32 }`: an int32 function returns that type. | `ir:(?m)^define \{ i32, i32 \} @"?(?:[\w$]+\.)*m11r"?\(` |
 | `ty1330` | 1330 | row | “\| `pass(retVal);` \| `return Result{value: retVal};`” | `pass(retVal);` returns a success holding retVal. | `run:0` |
 | `ty1331` | 1331 | row | “\| `fail(errCode);` \| `return Result{err: errCode, value: zero};`” | `fail(errCode);` returns an error holding errCode. | `run:0` |
-| `ty1332` | 1332 | row | “\| `return Result{err: errCode, value: retVal};` \| (literal, no desugar) \|” | `return Result{err: e, value: v};` returns both. | `run:0` (M10 `r10_result_literal_both`) |
+| `ty1332` | 1332 | row | “\| `return Result{err: errCode, value: retVal};` \| (literal, no desugar) \|” (HUNT2); at `84f79d41` l.1655-1659: “A literal writes ONE field: the both form is retired”; also TYPE l.1659: “A literal naming both is `NITPICK-TYPE-101` at the literal” | `return Result{err: e, value: v};` returns both. | `refuse:NITPICK-TYPE-101` (M10 `r10_result_literal_both`) (was `run:0` at HUNT2) |
 | `ty1337` | 1337 | rule | “`0i32` is not assignable to a `tbb32`, there being no implicit conversion” | There is no implicit conversion from int32 to tbb32: `tbb32:t = 0i32;` is refused. | `refuse` |
 | `ty1340` | 1340 | rule | “**Either field may be omitted**” | A Result literal's omitted `err` is success. | `run:0` (M10 `d07_result_literal_omits_err`) |
 | `ty1340b` | 1340 | rule | “**Either field may be omitted**” | A Result literal with only `err` is that error. | `run:0` (M10 `d08_result_literal_omits_value`) |
-| `ty1343` | 1343 | rule | “order is free**” | Field order is free: `Result{value: v, err: e}` and `Result{err: e, value: v}` are the same. | `run:0` |
+| `ty1343` | 1343 | rule | “order is free**” (HUNT2); at `84f79d41` l.1675: “landing 171: a literal writes ONE field since DEF-373 retired the both form”; also TYPE l.1676: “so the order sentence describes the retired form”; also TYPE l.1655: “A literal writes ONE field: the both form is retired”; also TYPE l.1659: “A literal naming both is `NITPICK-TYPE-101` at the literal” | Field order is free: `Result{value: v, err: e}` and `Result{err: e, value: v}` are the same. | `refuse:NITPICK-TYPE-101` (was `run:0` at HUNT2) |
+| `ty1343b` | 1343 | rule | at `84f79d41` l.1670-1674: “**Either field may be omitted**” | A Result literal writes one field: `Result{ value: v }` is a success carrying v and `Result{ err: e }` is that error. | `run:0` |
 | `ty1346` | 1346 | rule | “**There is no `is_error` field to write** (D-069)” | There is no `is_error` field to write: a literal naming it is refused. | `refuse` |
 | `ty1356` | 1356 | rule | “existing `pick(r.is_error)` code is unaffected” | `r.is_error` is a derived accessor: `pick (r.is_error)` selects on it. | `run:0` |
 | `ty1360` | 1360 | rule | “The error field's value space is total” | 0 is success, positive codes user errors, negative codes system errors, and INT32_MIN unconstructible. | untestable [internal] the codes are an encoding (D-179: the domain is typed, and the sign an encoding detail) |
@@ -2678,7 +2683,8 @@ Tables whose rows are not claims:
 | `ty1726` | 1726 | rule | “keyword that was never defined. D-074 returns it to userland along with” | `stream`, `process`, `pipe`, `debug` and `log` are not keywords: locals of those names compile. | `run:0` |
 | `ty1739` | 1739 | example | “```llvm” | A buffer is `{ ptr, i64, i64 }`: 24 bytes, alignment 8. | `run:0` |
 | `ty1742` | 1742 | rule | “%buffer = type { ptr, i64, i64 }” | A buffer parameter is `{ ptr, i64, i64 }`. | `ir:(?s)\A(?=.*?^define [^@\n]*@"?(?:[\w$]+\.)*m11b"?\(\{ ?ptr, i64, i64 ?\}(?=[\s,)]))` |
-| `ty1745` | 1745 | example | “```nitpick” | The buffer example runs: 42 written as an int32 through `#ptr_add`, read back, and its low byte read through the ptr. | `run:0` |
+| `ty1745` | 1745 | example | “```nitpick” (HUNT2); at `84f79d41` l.2128: “buf.ptr =>! wild int32->”; also BUILTIN l.135: “a plain address doesn't enter one with no cast” | The buffer example runs: 42 written as an int32 through `#ptr_add`, read back, and its low byte read through the ptr. | `refuse:NITPICK-BORROW-011` (was `run:0` at HUNT2) |
+| `ty1745b` | 1745 | example | at `84f79d41` l.2128-2132: “<-(#ptr_add<int32>(buf.ptr =>! wild int32->, 0i64)) = 42i32;” | The buffer example, as the reference now writes it, runs: 42 written as an int32 through `#ptr_add` of `buf.ptr =>! wild int32->`, read back, its low byte read through the ptr, a byte written by the checked place and a checked 4-byte view taken. | `run:0` |
 | `ty1754` | 1754 | rule | “`buffer_new(n)` — `int64 → buffer`, **never fails**” | `buffer_new(n)` gives n zeroed bytes with len == cap == n, and `.ptr` is a `uint8->`. | `run:0` |
 | `ty1755` | 1755 | rule | “`n <= 0` is the EMPTY non-owning buffer” | `buffer_new(n)` for n <= 0 is the empty buffer: a null ptr and cap 0. | `run:0` |
 | `ty1756` | 1756 | rule | “Allocation failure traps” | A buffer_new the allocator cannot meet traps (2^50 bytes). | `run:42` |

@@ -1566,3 +1566,15 @@ _FRAME = ("run 1 called one 8 KiB frame with the stack nearly empty, which the p
 for _cid in ("me0507", "me0530"):
     refix(_cid, _FRAME, [("    a[k] = k;\n    pass a[k] + a[1023i64];",
                           "    a[k % 1024i64] = k;\n    pass (raw big(k + 1i64)) + a[1023i64];")])
+
+
+# ------------------------------------------------------------------ 84f79d41 (rule 177 as amended: batch (b), PROGRESS.md S112)
+refix("me0394", "84f79d41: `if (!r.is_error || r.err != E)` is NITPICK-TAINT-001 (DEF-399, open): an `||` operand "
+      "is no error guard; the three checks are nested `if`s, the way out the live rules give (libs-live-rules "
+      "l.925-927: \"write a nested `if`\")",
+      [("if (!g.is_error || g.err != StaleHandle) { exit 10i32; }",
+        "if (g.is_error) { if (g.err != StaleHandle) { exit 10i32; } } else { exit 10i32; }"),
+       ("if (!p.is_error || p.err != StaleHandle) { exit 11i32; }",
+        "if (p.is_error) { if (p.err != StaleHandle) { exit 11i32; } } else { exit 11i32; }"),
+       ("if (!f.is_error || f.err != StaleHandle) { exit 12i32; }",
+        "if (f.is_error) { if (f.err != StaleHandle) { exit 12i32; } } else { exit 12i32; }")])

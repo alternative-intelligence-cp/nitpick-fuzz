@@ -401,9 +401,11 @@ bi0417	BUILTIN	417	row	m11/programs/bi0417.npk	run:0	-
 bi0417b	BUILTIN	417	row	m11/programs/bi0417b.npk	refuse	-
 bi0418	BUILTIN	418	row	m11/programs/bi0418.npk	run:94	-
 bi0418b	BUILTIN	418	row	m11/programs/bi0418b.npk	refuse:NITPICK-TYPE-061	-
-bi0418c	BUILTIN	418	row	m11/programs/bi0418c.npk	run:0	-
+bi0418c	BUILTIN	418	row	m11/programs/bi0418c.npk	refuse:NITPICK-BORROW-011	-
+bi0418d	BUILTIN	418	rule	m11/programs/bi0418d.npk	run:0	-
 bi0419	BUILTIN	419	row	m11/programs/bi0419.npk	run:0	-
-bi0419b	BUILTIN	419	row	m11/programs/bi0419b.npk	refuse	-
+bi0419b	BUILTIN	419	row	m11/programs/bi0419b.npk	refuse:NITPICK-BORROW-011	-
+bi0419c	BUILTIN	419	rule	m11/programs/bi0419c.npk	run:0	-
 bi0420	BUILTIN	420	row	m10/programs/f03_sqrt_of_negative.npk	run:0	-
 bi0420b	BUILTIN	420	row	m11/programs/bi0420b.npk	refuse	-
 bi0420c	BUILTIN	420	row	m11/programs/bi0420c.npk	ir:@llvm\.sqrt\.f64	-
@@ -682,7 +684,7 @@ ct0323	CONTROL	323	rule	m11/programs/ct0323.npk	run:0	-
 ct0324	CONTROL	324	rule	m11/programs/ct0324.npk	run:0	-
 ct0325	CONTROL	325	rule	m10/programs/r02_relay_same_error.npk	run:0	-
 ct0326	CONTROL	326	rule	m10/programs/r03_relay_returns_at_once.npk	run:0	-
-ct0332	CONTROL	332	rule	m10/programs/r10_result_literal_both.npk	run:0	-
+ct0332	CONTROL	332	rule	m10/programs/r10_result_literal_both.npk	refuse:NITPICK-TYPE-101	-
 ct0334	CONTROL	334	rule	m10/programs/q01_empty_body.npk	refuse:NITPICK-FLOW-001	-
 ct0337	CONTROL	337	rule	m10/programs/q07_nil_function_falls_off.npk	refuse:NITPICK-FLOW-001	-
 ct0338	CONTROL	338	rule	m10/programs/q04_main_without_exit.npk	refuse:NITPICK-FLOW-001	-
@@ -2112,12 +2114,14 @@ ty1189	TYPE	1189	rule	m11/programs/ty1189.npk	run:0	-
 ty1190	TYPE	1190	rule	m11/programs/ty1190.npk	ir:(?s)\A(?=.*?^define [^@\n]*@"?(?:[\w$]+\.)*m11w"?\(ptr(?=[\s,)]))(?=.*?^define [^@\n]*@"?(?:[\w$]+\.)*m11b"?\(ptr(?=[\s,)]))	-
 ty1194	TYPE	1194	rule	m11/programs/ty1194.npk	ir:(?s)\A(?=.*?^define [^@\n]*@"?(?:[\w$]+\.)*m11i"?\(ptr(?=[\s,)]))	-
 ty1200	TYPE	1200	rule	m11/programs/ty1200.sh	sh:0	-
-ty1203	TYPE	1203	rule	m11/programs/ty1203.npk	run:0	-
+ty1203	TYPE	1203	rule	m11/programs/ty1203.npk	refuse:NITPICK-TYPE-106	-
+ty1203b	TYPE	1203	rule	m11/programs/ty1203b.npk	run:0	-
 ty1205	TYPE	1205	rule	m11/programs/ty1205.npk	refuse:NITPICK-TYPE-082	-
 ty1206	TYPE	1206	rule	m11/programs/ty1206.npk	refuse:NITPICK-TYPE-082	-
 ty1206b	TYPE	1206	rule	m11/programs/ty1206b.npk	refuse:NITPICK-TYPE-082	-
 ty1210	TYPE	1210	rule	m11/programs/ty1210.npk	run:0	-
-ty1211	TYPE	1211	rule	m11/programs/ty1211.npk	run:0	-
+ty1211	TYPE	1211	rule	m11/programs/ty1211.npk	refuse:NITPICK-TYPE-106	-
+ty1211b	TYPE	1211	rule	m11/programs/ty1211b.npk	run:0	-
 ty1219	TYPE	1219	example	m11/programs/ty1219.npk	run:0	-
 ty1222	TYPE	1222	rule	m11/programs/ty1222.npk	ir:(?s)\A(?=.*?^define [^@\n]*@"?(?:[\w$]+\.)*m11o"?\(\{ ?i8, i32 ?\}(?=[\s,)]))	-
 ty1228	TYPE	1228	rule	m11/programs/ty1228.npk	ir:(?s)^define [^@\n]*@"?(?:[\w$]+\.)*m11n"?\((?=(?:(?!\n\}).)*?zeroinitializer)(?!(?:(?!\n\}).)*?\bundef\b)	-
@@ -2154,11 +2158,12 @@ ty1317	TYPE	1317	example	m11/programs/ty1317.npk	run:0	-
 ty1320	TYPE	1320	rule	m11/programs/ty1320.npk	ir:(?m)^define \{ i32, i32 \} @"?(?:[\w$]+\.)*m11r"?\(	-
 ty1330	TYPE	1330	row	m11/programs/ty1330.npk	run:0	-
 ty1331	TYPE	1331	row	m11/programs/ty1331.npk	run:0	-
-ty1332	TYPE	1332	row	m10/programs/r10_result_literal_both.npk	run:0	-
+ty1332	TYPE	1332	row	m10/programs/r10_result_literal_both.npk	refuse:NITPICK-TYPE-101	-
 ty1337	TYPE	1337	rule	m11/programs/ty1337.npk	refuse	-
 ty1340	TYPE	1340	rule	m10/programs/d07_result_literal_omits_err.npk	run:0	-
 ty1340b	TYPE	1340	rule	m10/programs/d08_result_literal_omits_value.npk	run:0	-
-ty1343	TYPE	1343	rule	m11/programs/ty1343.npk	run:0	-
+ty1343	TYPE	1343	rule	m11/programs/ty1343.npk	refuse:NITPICK-TYPE-101	-
+ty1343b	TYPE	1343	rule	m11/programs/ty1343b.npk	run:0	-
 ty1346	TYPE	1346	rule	m11/programs/ty1346.npk	refuse	-
 ty1356	TYPE	1356	rule	m11/programs/ty1356.npk	run:0	-
 ty1369	TYPE	1369	rule	m10/programs/r07_value_without_check_refused.npk	refuse	-
@@ -2289,7 +2294,8 @@ ty1719b	TYPE	1719	rule	m11/programs/ty1719b.npk	refuse	-
 ty1726	TYPE	1726	rule	m11/programs/ty1726.npk	run:0	-
 ty1739	TYPE	1739	example	m11/programs/ty1739.npk	run:0	-
 ty1742	TYPE	1742	rule	m11/programs/ty1742.npk	ir:(?s)\A(?=.*?^define [^@\n]*@"?(?:[\w$]+\.)*m11b"?\(\{ ?ptr, i64, i64 ?\}(?=[\s,)]))	-
-ty1745	TYPE	1745	example	m11/programs/ty1745.npk	run:0	-
+ty1745	TYPE	1745	example	m11/programs/ty1745.npk	refuse:NITPICK-BORROW-011	-
+ty1745b	TYPE	1745	example	m11/programs/ty1745b.npk	run:0	-
 ty1754	TYPE	1754	rule	m11/programs/ty1754.npk	run:0	-
 ty1755	TYPE	1755	rule	m11/programs/ty1755.npk	run:0	-
 ty1756	TYPE	1756	rule	m11/programs/ty1756.npk	run:42	-

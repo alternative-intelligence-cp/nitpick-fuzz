@@ -1,7 +1,12 @@
 // M11 ty1343 -- meta/specs/TYPE_REFERENCE.md:1343 (rule)
 // quote: order is free**
+// pin 84f79d41 meta/specs/TYPE_REFERENCE.md:1675: landing 171: a literal writes ONE field since DEF-373 retired the both form
+// pin 84f79d41 meta/specs/TYPE_REFERENCE.md:1676: so the order sentence describes the retired form
+// pin 84f79d41 meta/specs/TYPE_REFERENCE.md:1655: A literal writes ONE field: the both form is retired
+// pin 84f79d41 meta/specs/TYPE_REFERENCE.md:1659: A literal naming both is `NITPICK-TYPE-101` at the literal
 // claim: Field order is free: `Result{value: v, err: e}` and `Result{err: e, value: v}` are the same.
-// expect: run:0
+// expect: refuse:NITPICK-TYPE-101
+// was: run:0 at HUNT2 9126350 (rule 177: the pin's text retires it)
 // wrong: refused (one order), or 10-12
 mod:ty1343;
 

@@ -560,7 +560,9 @@ claim("ty1742", D, 1742, "%buffer = type { ptr, i64, i64 }", "rule",
 claim("ty1745", D, 1745, "```nitpick", "example",
       "The buffer example runs: 42 written as an int32 through `#ptr_add`, read back, and its low byte read "
       "through the ptr.",
-      expect="run:0",
+      expect="refuse:NITPICK-BORROW-011",
+      pin=dict(commit="84f79d41", line=2128, quote="buf.ptr =>! wild int32->", was="run:0",
+               also=[dict(doc="BUILTIN", line=135, quote="a plain address doesn't enter one with no cast")]),
       src=prog_("""    buffer:buf = buffer_new(1024i64);          // 1024 zeroed bytes, len == cap
     <-(#ptr_add<int32>(buf.ptr, 0i64)) = 42i32; // a typed write, the general way
     int32:back = <-(#ptr_add<int32>(buf.ptr, 0i64));
@@ -569,6 +571,23 @@ claim("ty1745", D, 1745, "```nitpick", "example",
     if (b0 != 42u8) { exit 11i32; }
     exit 0i32;"""),
       wrong="refused, or 10/11")
+claim("ty1745b", D, 1745, "<-(#ptr_add<int32>(buf.ptr =>! wild int32->, 0i64)) = 42i32;", "example",
+      "The buffer example, as the reference now writes it, runs: 42 written as an int32 through `#ptr_add` of "
+      "`buf.ptr =>! wild int32->`, read back, its low byte read through the ptr, a byte written by the checked "
+      "place and a checked 4-byte view taken.",
+      expect="run:0", pin=dict(commit="84f79d41", line=2128, last=2132, only=True),
+      src=prog_("""    buffer:buf = buffer_new(1024i64);          // 1024 zeroed bytes, len == cap
+    <-(#ptr_add<int32>(buf.ptr =>! wild int32->, 0i64)) = 42i32; // a typed write, the general way; the cast is W3's (DEF-423)
+    int32:back = <-(#ptr_add<int32>(buf.ptr =>! wild int32->, 0i64));
+    uint8:b0 = buf.ptr[0i64];                  // the header's own checked read (DEF-425, §10): `OutOfBounds` past `len`
+    buf[1i64] = 7u8;                           // the CHECKED byte place (D-341, landing 128): bounds-checked against len
+    uint8[]:head = buf[0i64...4i64];           // the CHECKED byte view: lo <= hi <= len, a borrow of buf (D-249), frozen (D-325)
+    if (back != 42i32) { exit 10i32; }
+    if (b0 != 42u8) { exit 11i32; }
+    if (buf.ptr[1i64] != 7u8) { exit 12i32; }
+    if (head.len != 4i64) { exit 13i32; }
+    exit 0i32;"""),
+      wrong="refused (BORROW-011 at the cast), or 10-13")
 claim("ty1754", D, 1754, "`buffer_new(n)` — `int64 → buffer`, **never fails**", "rule",
       "`buffer_new(n)` gives n zeroed bytes with len == cap == n, and `.ptr` is a `uint8->`.",
       expect="run:0",

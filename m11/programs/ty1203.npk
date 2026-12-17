@@ -1,7 +1,9 @@
 // M11 ty1203 -- meta/specs/TYPE_REFERENCE.md:1203 (rule)
 // quote: **Indexing a pointer** (`p[i]`) is the i-th `T` in memory from `p`
+// pin 84f79d41 meta/specs/TYPE_REFERENCE.md:1498: are refused unless `k` is the constant 0
 // claim: Indexing a pointer to a scalar is the i-th element from it: `p[2]` from `@arr[0]` is arr[2].
-// expect: run:0
+// expect: refuse:NITPICK-TYPE-106
+// was: run:0 at HUNT2 9126350 (rule 177: the pin's text retires it)
 // wrong: refused, or 10
 mod:ty1203;
 

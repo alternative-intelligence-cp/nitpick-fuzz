@@ -57,10 +57,14 @@ ITEMS = []
 
 
 def item(iid, area, title, claim, refs, expect, src=None, wrong="", note="",
-         expect_base=None, untestable=None):
+         expect_base=None, untestable=None, pin=None):
+    """`pin` (rule 177 as amended, PLAN.md 1.4): dict(commit, doc, quote, was) for an
+    item re-coded because the pin's reference text retires its HUNT2 expectation; the
+    quote is located (once) in `.work/ref<commit>`, and `was` (absent for a new row) is the HUNT2
+    expectation."""
     ITEMS.append(dict(id=iid, area=area, title=title, claim=claim, refs=refs, expect=expect,
                       src=src, wrong=wrong, note=note, expect_base=expect_base,
-                      untestable=untestable))
+                      untestable=untestable, pin=pin))
 
 
 def main_(body, decls=""):
@@ -2018,13 +2022,37 @@ item("r10_result_literal_both", AREA_R,
      "The literal form returns a value and an error at once; it is an error.",
      [("CONTROL", "the literal form, the only way to return a value"),
       ("TYPE", "| `return Result{err: errCode, value: retVal};` | (literal, no desugar) | Special: return both value AND error |")],
-     "run:0",
+     "refuse:NITPICK-TYPE-101",
      main_("""    Result<int32>:r = f();
     if (!r.is_error) { exit 10i32; }
     if ((f() ?| 9i32) != 9i32) { exit 11i32; }
     exit 0i32;""", """error:E1;
 func:f = int32() { return Result{ err: E1, value: 3i32 }; };"""),
-     wrong="the value taken over the error (11)")
+     wrong="the value taken over the error (11)",
+     expect_base="run:0",
+     pin=dict(commit="84f79d41", doc="TYPE", quote="A literal naming both is `NITPICK-TYPE-101` at the literal",
+              was="run:0"),
+     note="Rule 177 as amended (top_15's P-2 amended, management_169's rulings l.71497): at 84f79d41 DEF-373 "
+          "retired the both form (TYPE l.1655-1659: a literal naming both is NITPICK-TYPE-101 at the literal), "
+          "and CONTROL l.537-538 at the pin (\"the literal form, the only way to return a value and an error "
+          "simultaneously\") and the retired TYPE l.1332 table row are STALE text; the program stays, "
+          "r10b tests what the rule says now.")
+
+item("r10b_result_literal_one_field", AREA_R,
+     "`return Result{ err: E1 }`",
+     "A Result literal writes one field: `Result{ err: E1 }` is that error.",
+     [("TYPE", "**Either field may be omitted**")],
+     "run:0",
+     main_("""    Result<int32>:r = f();
+    if (!r.is_error) { exit 10i32; }
+    if (r.err != E1) { exit 11i32; }
+    if ((f() ?| 9i32) != 9i32) { exit 12i32; }
+    exit 0i32;""", """error:E1;
+func:f = int32() { return Result{ err: E1 }; };"""),
+     wrong="the error lost (10), the wrong error (11) or a value taken over the error (12)",
+     pin=dict(commit="84f79d41", doc="TYPE", quote="A literal writes ONE field: the both form is retired"),
+     note="New row for r10 (rule 177 as amended): TYPE l.1655-1659 at 84f79d41, DEF-373; its expectation "
+          "was written from that text before its first run.")
 
 # ------------------------------------------------------------ L loops
 AREA_L = "loop ranges"
@@ -2831,8 +2859,13 @@ def program(it, cites):
             "// claim: " + it["claim"]]
     for doc, quote, hl, bl in cites:
         head.append("// ref: %s:%d  \"%s\"" % (DOCS[doc], hl, quote.lstrip("^").strip()))
+    if it["pin"]:
+        head.append("// pin %s %s:%d: %s" % (it["pin"]["commit"], DOCS[it["pin"]["doc"]], it["pin"]["line"],
+                                           it["pin"]["quote"].strip()))
     head.append("// expect: " + it["expect"] +
                 ("   (at the baseline: %s)" % it["expect_base"] if it["expect_base"] else ""))
+    if it["pin"] and it["pin"].get("was"):
+        head.append("// was: %s at HUNT2 9126350 (rule 177: the pin's text retires it)" % it["pin"]["was"])
     head.append("// wrong: " + it["wrong"])
     src = it["src"]
     body = "\n".join(head) + "\nmod:%s;\n\n" % it["id"]
@@ -2854,6 +2887,13 @@ def main():
         raise SystemExit("duplicate ids: %s" % sorted(dup))
     for it in ITEMS:
         it["cites"] = cite(it["refs"])
+        pin = it["pin"]
+        if pin:
+            hits = locate(doc_lines("ref" + pin["commit"], pin["doc"]), pin["quote"])
+            if len(hits) != 1:
+                raise SystemExit("%s: pin quote %r: %d matches at %s" % (it["id"], pin["quote"][:60], len(hits),
+                                                                       pin["commit"]))
+            pin["line"] = hits[0]
     if refs_only:
         for it in ITEMS:
             for doc, quote, hl, bl in it["cites"]:
@@ -2913,6 +2953,12 @@ def main():
                                                         bl if bl else "absent", md_cell(q.lstrip("^").strip()))
                                for d, q, hl, bl in it["cites"])
             exp = it["expect"] + ("<br>base: " + it["expect_base"] if it["expect_base"] else "")
+            if it["pin"]:
+                exp += "<br>pin `%s` %s:%d: “%s”" % (
+                    it["pin"]["commit"], DOCS[it["pin"]["doc"]].split("/")[-1].replace(".md", ""),
+                    it["pin"]["line"], md_cell(it["pin"]["quote"].strip()))
+                if it["pin"].get("was"):
+                    exp += " (was `%s` at HUNT2)" % it["pin"]["was"]
             claim = md_cell(it["claim"]) + (" *" + md_cell(it["note"]) + "*" if it["note"] else "")
             L.append("| `%s` | %s | %s | %s | %s | %s |" % (it["id"], md_cell(it["title"]), claim, refs,
                                                           exp, md_cell(it["wrong"])))

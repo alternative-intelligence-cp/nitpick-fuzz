@@ -1,7 +1,10 @@
 // M11 ty1211 -- meta/specs/TYPE_REFERENCE.md:1211 (rule)
 // quote: pointer to a scalar or a struct keeps its indexing
+// pin 84f79d41 meta/specs/TYPE_REFERENCE.md:1525: A pointer to a scalar or a struct keeps its indexing
+// pin 84f79d41 meta/specs/TYPE_REFERENCE.md:1498: are refused unless `k` is the constant 0
 // claim: A pointer to a struct keeps its indexing: `q[1].f` from `@sa[0]` is sa[1].f.
-// expect: run:0
+// expect: refuse:NITPICK-TYPE-106
+// was: run:0 at HUNT2 9126350 (rule 177: the pin's text retires it)
 // wrong: refused (TYPE-082), or 10
 mod:ty1211;
 

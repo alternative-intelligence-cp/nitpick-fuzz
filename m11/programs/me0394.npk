@@ -14,9 +14,9 @@ func:main = int32(cstring[]:_~argv) {
     Result<int64>:g = a.get(h);
     Result<NIL>:p = a.put(h, 1i64);
     Result<NIL>:f = a.free(h);
-    if (!g.is_error || g.err != StaleHandle) { exit 10i32; }
-    if (!p.is_error || p.err != StaleHandle) { exit 11i32; }
-    if (!f.is_error || f.err != StaleHandle) { exit 12i32; }
+    if (g.is_error) { if (g.err != StaleHandle) { exit 10i32; } } else { exit 10i32; }
+    if (p.is_error) { if (p.err != StaleHandle) { exit 11i32; } } else { exit 11i32; }
+    if (f.is_error) { if (f.err != StaleHandle) { exit 12i32; } } else { exit 12i32; }
     a.destroy();
     exit 0i32;
 };

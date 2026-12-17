@@ -1,7 +1,10 @@
 // M11 ty1745 -- meta/specs/TYPE_REFERENCE.md:1745 (example)
 // quote: ```nitpick
+// pin 84f79d41 meta/specs/TYPE_REFERENCE.md:2128: buf.ptr =>! wild int32->
+// pin 84f79d41 meta/specs/BUILTIN_REFERENCE.md:135: a plain address doesn't enter one with no cast
 // claim: The buffer example runs: 42 written as an int32 through `#ptr_add`, read back, and its low byte read through the ptr.
-// expect: run:0
+// expect: refuse:NITPICK-BORROW-011
+// was: run:0 at HUNT2 9126350 (rule 177: the pin's text retires it)
 // wrong: refused, or 10/11
 mod:ty1745;
 

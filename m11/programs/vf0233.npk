@@ -11,7 +11,7 @@ struct:Bx = { string:s; int32:t; };
 
 func:main = int32(cstring[]:_~argv) {
     Bx:b = Bx{ s: string_concat("hello", " world"), t: raw v32(1i32) };
-    string:v = string_from_bytes(b.s.ptr, 5i64);
+    string:v = string_from_bytes(b.s.ptr =>! wild uint8->, 5i64);
     b.t = 5i32;
     if (v.len != 5i64) { exit 10i32; }
     if (b.t != 5i32) { exit 11i32; }

@@ -1600,7 +1600,9 @@ claim("bi0418b", D, 418, "TYPE-061 keeps it out of `pure` bodies", "row",
       wrong="accepted in a pure body")
 claim("bi0418c", D, 418, "STRUCK by D-315 (2026-09-23)", "row",
       "#wild_slice is no longer wild-context only: a slice over a plain pointer compiles.",
-      expect="run:0",
+      expect="refuse:NITPICK-BORROW-011",
+      pin=dict(commit="84f79d41", line=135, quote="a plain address doesn't enter one with no cast", was="run:0",
+               also=[dict(line=430, quote="STRUCK by D-315")]),
       src=main_("""    wild int8->:p = calloc(4i64, 1i64);
     uint8->:u = p =>! uint8->;
     uint8[]:v = #wild_slice<uint8>(u, raw v64(4i64));
@@ -1608,6 +1610,19 @@ claim("bi0418c", D, 418, "STRUCK by D-315 (2026-09-23)", "row",
     dalloc(p);
     exit 0i32;"""),
       wrong="refused outside wild context")
+claim("bi0418d", D, 418, "#wild_slice<uint8>(x.ptr =>! wild uint8->, n)", "rule",
+      "#wild_slice has no wild-context rule (D-315 stands) and a plain pointer enters it through a written cast: "
+      "`u =>! wild uint8->` compiles.",
+      expect="run:0",
+      pin=dict(commit="84f79d41", line=430, only=True,
+               also=[dict(line=135, quote="a plain address doesn't enter one with no cast")]),
+      src=main_("""    wild int8->:p = calloc(4i64, 1i64);
+    uint8->:u = p =>! uint8->;
+    uint8[]:v = #wild_slice<uint8>(u =>! wild uint8->, raw v64(4i64));
+    if (v.len != 4i64) { exit 10i32; }
+    dalloc(p);
+    exit 0i32;"""),
+      wrong="refused: the written cast does not enter the wild slot (BORROW-011)")
 claim("bi0419", D, 419, "| `#ptr_add<T>(ptr, offset)` |", "row",
       "#ptr_add<T>'s offset is in elements of T: #ptr_add<int64>(p, 1) advances eight bytes.",
       expect="run:0",
@@ -1622,12 +1637,26 @@ claim("bi0419", D, 419, "| `#ptr_add<T>(ptr, offset)` |", "row",
       wrong="a byte offset: the store lands at byte 1 (11)")
 claim("bi0419b", D, 419, "**Legal only in `wild` context** — pointer arithmetic is the manual regime's", "row",
       "#ptr_add is legal only in wild context: over a buffer's pointer, outside wild, it is refused.",
-      expect="refuse",
+      expect="refuse:NITPICK-BORROW-011",
+      pin=dict(commit="84f79d41", line=431,
+               quote="the fuzz corpus's `bi0419b`, which expected the refusal the sentence promised, is overturned by the correction",
+               was="refuse", also=[dict(line=135, quote="a plain address doesn't enter one with no cast")]),
       src=main_("""    buffer:b = buffer_new(16i64);
     <-(#ptr_add<uint8>(b.ptr, 3i64)) = 7u8;
     if (b.ptr[3i64] != 7u8) { exit 10i32; }
     exit 0i32;"""),
       wrong="accepted outside wild context")
+claim("bi0419c", D, 419, "no context rule exists or existed", "rule",
+      "#ptr_add has no wild-context rule (struck 2026-10-17); over a buffer's `.ptr` written "
+      "`b.ptr =>! wild uint8->` and dereferenced in place it compiles outside wild context.",
+      expect="run:0",
+      pin=dict(commit="84f79d41", line=431, only=True,
+               also=[dict(line=135, quote="a plain address doesn't enter one with no cast")]),
+      src=main_("""    buffer:b = buffer_new(16i64);
+    <-(#ptr_add<uint8>(b.ptr =>! wild uint8->, 3i64)) = 7u8;
+    if (b.ptr[3i64] != 7u8) { exit 10i32; }
+    exit 0i32;"""),
+      wrong="refused: the written cast does not enter the wild slot (BORROW-011), or 10")
 claim("bi0420", D, 420, "| `#sqrt(x)` |", "row",
       "#sqrt of a negative operand yields NaN, with no error channel.", m10="f03_sqrt_of_negative")
 claim("bi0420b", D, 420, "`flt32`/`flt64` only, by refusal", "row",

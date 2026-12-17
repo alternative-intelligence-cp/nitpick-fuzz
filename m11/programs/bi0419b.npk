@@ -1,7 +1,10 @@
 // M11 bi0419b -- meta/specs/BUILTIN_REFERENCE.md:419 (row)
 // quote: **Legal only in `wild` context** — pointer arithmetic is the manual regime's
+// pin 84f79d41 meta/specs/BUILTIN_REFERENCE.md:431: the fuzz corpus's `bi0419b`, which expected the refusal the sentence promised, is overturned by the correction
+// pin 84f79d41 meta/specs/BUILTIN_REFERENCE.md:135: a plain address doesn't enter one with no cast
 // claim: #ptr_add is legal only in wild context: over a buffer's pointer, outside wild, it is refused.
-// expect: refuse
+// expect: refuse:NITPICK-BORROW-011
+// was: refuse at HUNT2 9126350 (rule 177: the pin's text retires it)
 // wrong: accepted outside wild context
 mod:bi0419b;
 

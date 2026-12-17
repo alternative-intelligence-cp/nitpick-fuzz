@@ -1,7 +1,10 @@
 // M11 bi0418c -- meta/specs/BUILTIN_REFERENCE.md:418 (row)
 // quote: STRUCK by D-315 (2026-09-23)
+// pin 84f79d41 meta/specs/BUILTIN_REFERENCE.md:135: a plain address doesn't enter one with no cast
+// pin 84f79d41 meta/specs/BUILTIN_REFERENCE.md:430: STRUCK by D-315
 // claim: #wild_slice is no longer wild-context only: a slice over a plain pointer compiles.
-// expect: run:0
+// expect: refuse:NITPICK-BORROW-011
+// was: run:0 at HUNT2 9126350 (rule 177: the pin's text retires it)
 // wrong: refused outside wild context
 mod:bi0418c;
 
