@@ -803,3 +803,11 @@ _DOLLAR = ("`$` is the counter, an int64 whatever the bounds' type (TYPE-007 for
 refix("ct0199", _DOLLAR, [("    int32:x = 0i32;", "    int64:x = 0i64;"), ("x == 45i32", "x == 45i64")])
 refix("ct0207", _DOLLAR, [("    int32:x = 0i32;", "    int64:x = 0i64;"), ("x == 45i32", "x == 45i64"),
                           ("    x = 0i32;", "    x = 0i64;"), ("x == 55i32", "x == 55i64")])
+
+
+# ------------------------------------------------------------------ 84f79d41 (rule 177 as amended: batch (c), PROGRESS.md S113)
+refix("ct0030c", "84f79d41: D-380 refuses a same-width intN => fracN that is no constant (NITPICK-TYPE-009, "
+      "DECISIONS l.24906, l.24912); the helper's `pass n => frac32` is spelled `=>!`, D-380's road "
+      "(d380_int_frac_bang.npk), so the plain `refuse` is the selector's own (TYPE-052) and no longer an incidental "
+      "TYPE-009's (top_15's P-4 (i)); the claim and its expectation are unchanged",
+      [("pass n => frac32;", "pass n =>! frac32;")])

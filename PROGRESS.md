@@ -4065,6 +4065,31 @@ A fresh VM of the same kind as sessions 2–4: `.work/` did not exist.
   FAILURES; `KNOWN_DEFECTS.md`) and the rest AGREE. The new rows and the six re-spelled rows agree at both pins. Nothing
   else changed in `m10/`, `m11/` or any other claim.
 
+- **S113 — rule 177 as amended, batch (c): the 8 masked rows re-spelled, the 21 others left as they were
+  (nitpick-libs_53's dispatch, 2026-12-16 22:07 EST).** Batch (c)'s 29 BOTH-REFUSED-DIFF rows name no code that changed
+  (the runner's `refuse` is satisfied by any refusal, `refuse:CODE` by the code among those printed: §1.1), so 21 of them
+  are NO CHANGE (their records only, in `KNOWN_DEFECTS.md`). Of the ten that `l.1851` of the live rules names, seven gain
+  `NITPICK-TYPE-009` at `84f79d41` (`ct0030c`, `ty0097`, `ty1633`, `ty1634`, `ty1634b`, `ty1647`, `ty1649`) and three hold
+  it (`ty1439`, `ty1651b`, `ty1653`); the census agrees on all ten. For eight plain-`refuse` rows (`ct0030c`, `ty1633`,
+  `ty1634`, `ty1634b`, `ty1647`, `ty1649`, `ty1651b`, `ty1653`) the incidental `intN => fracN` TYPE-009 masked the claim:
+  at `84f79d41` each would have AGREED even if the compiler stopped refusing the claim's own subject. top_15's P-4 (i)
+  (2026-12-16 21:49:37, not the plan's default) has them fixed in this chain: each incidental same-width site is
+  re-spelled `=>!`, D-380's road, through `refix` (`ct0030c`'s `pass n => frac32`; the others through `_bang_frac`), with
+  177(c)'s controls and an extra one: run at `84f79d41`, the row must be refused only with its subject's code at its
+  subject's site. `ty1651b` and `ty1653` held one TYPE-009 at `2e1cb4a`, the subject's own (`a => frac8`, the trailing
+  `=> flt64`); `84f79d41` adds a second, incidental one (`raw v32(1i32) => frac32`), and only that is re-spelled.
+  Measured BEFORE the change, each of the 8 printed its incidental TYPE-009 plus the subject's code at `84f79d41` and the
+  subject's code alone at `2e1cb4a`; after it, each prints the subject's code alone at both pins (`ct0030c` TYPE-052 at
+  12:5, `ty1633` TYPE-052 at 12:18, `ty1634` TYPE-008 at 12:18, `ty1634b` TYPE-008 at 15:18, `ty1647` TYPE-052 at 13:5,
+  `ty1649` TYPE-024 at 12:5, `ty1651b` TYPE-009 at 12:17, `ty1653` TYPE-009 at 11:63, one column on from 11:62). No STOP.
+  Controls: each program holds its subject's construct, 0 old-form and the named number of `=>!` sites; `diff -rq` of the
+  regenerated `m10/` and `m11/` against `9edb551` lists exactly the 8 named paths (the programs only: `fixed` reaches no
+  generated file but the report; `m10/` none), written before the generators were edited; one byte planted in
+  `m11/programs/ct0100.npk` showed one more path and, removed, the 8 again. Run at `84f79d41` and `2e1cb4a` (LLVM 20.1.8,
+  the runner's judge): the 8 AGREE at both pins. The 21 unchanged rows: at `84f79d41` 14 AGREE and 7 DISAGREE (`as0195`,
+  `as0307`, `as0437`, `cc0059`, `ty1439`, `ty1754`, `ty1942`, as `refused`, as the plan's F-4 and S109 said), and the same
+  14 and 7 at `2e1cb4a`. Nothing else changed in `m10/`, `m11/` or any other claim.
+
 ## Log
 
 - 2026-09-25 (session 1, this branch): started at M0.1 with nothing ticked.
@@ -4417,3 +4442,8 @@ A fresh VM of the same kind as sessions 2–4: `.work/` did not exist.
   `ty0399b`, `vf0233`, `vf0235`, `vf0860f`, `vf0860g` and `me0394` through `refix`; `bi0148c` unchanged; `m10`'s `item()`
   gained `pin`; regenerated; the changed paths equal the 24 named; `KNOWN_DEFECTS.md` records the old and new
   expectations and the known failures at `2e1cb4a`; S112.
+
+- 2026-12-16 (nitpick-libs_53's worker, rule 177 as amended, batch (c)): re-spelled the incidental same-width `intN => fracN`
+  of the 8 masked rows `ct0030c`, `ty1633`, `ty1634`, `ty1634b`, `ty1647`, `ty1649`, `ty1651b`, `ty1653` through
+  `refix` (top_15's P-4 (i)); each refused at both pins with its subject's code alone; the 21 other rows unchanged and
+  run; regenerated; the changed paths equal the 8 named; `KNOWN_DEFECTS.md` records them; S113.

@@ -9,8 +9,8 @@ func:v32 = int32(int32:x) never fails { pass x; };
 func:v64 = int64(int64:x) never fails { pass x; };
 
 func:main = int32(cstring[]:_~argv) {
-    frac32:a = ((raw v32(1i32) => frac32) / (3i32 => frac32));
-    frac64:b = ((raw v64(1i64) => frac64) / (3i64 => frac64));
+    frac32:a = ((raw v32(1i32) =>! frac32) / (3i32 => frac32));
+    frac64:b = ((raw v64(1i64) =>! frac64) / (3i64 => frac64));
     frac64:c = (a => frac64) + b;
     frac64:d = a + b;
     exit 0i32;

@@ -1374,3 +1374,12 @@ def _bang_frac(cid, why):
 for _cid in ("ty1619", "ty1620", "ty1621", "ty1622", "ty1624", "ty1631", "ty1634c", "ty1642", "ty1643",
              "ty1644", "ty1651", "ty1652", "ty1652b", "ty1654", "ty1657", "ty1658"):
     _bang_frac(_cid, WHY_D380)
+
+
+# ------------------------------------------------------------------ 84f79d41 (rule 177 as amended: batch (c), PROGRESS.md S113)
+WHY_P4 = ("84f79d41: D-380 refuses a same-width intN => fracN that is no constant (NITPICK-TYPE-009, "
+          "DECISIONS l.24906, l.24912); the incidental `raw vN(K) => fracN` is spelled `=>!`, D-380's road "
+          "(d380_int_frac_bang.npk), so the plain `refuse` is the subject's own and no longer an incidental "
+          "TYPE-009's (top_15's P-4 (i)); the claim and its expectation are unchanged")
+for _cid in ("ty1633", "ty1634", "ty1634b", "ty1647", "ty1649", "ty1651b", "ty1653"):
+    _bang_frac(_cid, WHY_P4)

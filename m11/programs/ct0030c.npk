@@ -5,7 +5,7 @@
 // wrong: accepted
 mod:ct0030c;
 
-func:vf = frac32(int32:n) never fails { pass n => frac32; };
+func:vf = frac32(int32:n) never fails { pass n =>! frac32; };
 
 func:main = int32(cstring[]:_~argv) {
     frac32:f = raw vf(1i32);
