@@ -457,6 +457,12 @@ reference commit it quotes. This supersedes `03ca0ef`, which had ported the prog
 |---|---|---|
 | `ct0184` (`m11/programs/ct0184.npk`, the `for (int32:v in c)` program, unchanged) | CONTROL_REFERENCE l.184: "a value whose type implements the prelude trait `Iterator`" is a `for` form; **`run:0`** | l.364: "A `for` over an `Iterator` is `NITPICK-TYPE-117`."; **`refuse:NITPICK-TYPE-117`** (printed at `ct0184.npk:23:5` by `84f79d41`'s `npkc`, exit 1) |
 | `ct0184b` (`m11/programs/ct0184b.npk`, new) | no HUNT2 text | l.199-203, "Walking an `Iterator` (D-377)": a `while (true) decreases raw c.remaining()` walk with `func:remaining = int64(Count->:self) pure never fails`; **`run:0`** (written before its first run, S36) |
+| `ty1635` (`m11/programs/ty1635.npk`, program unchanged) | TYPE l.1635 “**The five invariants hold after every operation**” (num >= 0 when whole != 0; -(2 5/8) is whole -3, num 3); `run:0` | TYPE l.1986-1991 “**The invariants hold after every operation** (D-347, landing 97) … −1 3/8 is {−1, −3, 8}”, and DECISIONS l.24906 “A same-width cast is refused, `NITPICK-TYPE-009`” (D-380); **`refuse:NITPICK-TYPE-009`** (printed at `ty1635.npk` by `84f79d41`'s `npkc`, exit 1) |
+| `ty1635b` (new) | no HUNT2 text | TYPE l.1986-1991: whole -2, num -5, denom 8; 1/2 - 5/6 is {0, -1, 3}; **`run:0`** written before its first run |
+| `ty1646` (`m11/programs/ty1646.npk`, program unchanged) | TYPE l.1646 “`int => frac` is the lossless entry”; `run:0` | DECISIONS l.24906 (D-380; TYPE l.2004 unchanged): the same-width non-constant cast is refused; **`refuse:NITPICK-TYPE-009`** (printed at `ty1646.npk` by `84f79d41`'s `npkc`, exit 1) |
+| `ty1646c` (new) | no HUNT2 text | DECISIONS l.24904-24912: a narrower integer and a constant that fits convert with `=>`, a same-width non-constant with `=>!`; **`run:0`** |
+| `ty1619`, `ty1620`, `ty1621`, `ty1622`, `ty1624`, `ty1631`, `ty1634c`, `ty1642`, `ty1643`, `ty1644`, `ty1651`, `ty1652`, `ty1652b`, `ty1654`, `ty1657`, `ty1658`, `vf0963`, `vf1138` (programs re-spelled) | each claim's own HUNT2 row; its expectation (`run:0`, `run:110` for `ty1643`, `vf0963` and `vf1138`, the `ir:` pattern of `ty1624` and `ty1658`) | unchanged: only the incidental `raw vN(K) => fracN` became `=>!` (D-380, DECISIONS l.24906/l.24912), the 32 sites of the 18 rows (37 minus the 4 of `ty1635` and the 1 of `ty1646`) |
+| `vf0962`, `vf1037`, `vf1137`, `vf1245` (`m11/programs/*.sh`, `sh:0`; F-1, measured first) | each claim's own HUNT2 row; `sh:0` | measured at `84f79d41` before any change: each FAILED (script exit 3, `npkc` refused `NITPICK-TYPE-009` at `p.npk:10:30` and `:11:30` in `P_FRAC`'s two casts, so no obligation rows); then re-spelled `=>!` through `refix(..., field="sh")`, `sh:0` unchanged, 2 sites each; each AGREES at both pins |
 
 The old claim's text (`for iterates a value whose type implements Iterator`) and its old `run:0` are kept in
 `ct0184`'s own header (`// was: run:0 at HUNT2 9126350`) and in this table, not erased.
@@ -466,6 +472,10 @@ The old claim's text (`for iterates a value whose type implements Iterator`) and
   fails there as `accepted`. It stays known until fuzz re-pins to `84f79d41`, which happens only after all 35 claim rows
   that `84f79d41` NEWLY REFUSES are re-coded under rule 177. Every fuzz run at `2e1cb4a` counts `ct0184` as known, not
   as a new failure (nitpick-libs_48's relay of management's ruling, 2026-12-15). `ct0184b` passes at both pins.
+- **KNOWN FAILURE at fuzz's current pin `2e1cb4a`: the rows `ty1635` and `ty1646`, expectation `refuse:NITPICK-TYPE-009`.**
+  `2e1cb4a` predates D-380 and accepts both programs (npkc 0; `ty1635` exits 10, `ty1646` exits 0, at -O0 and -O2), so
+  the rows fail there as `accepted`. They stay known until fuzz re-pins to `84f79d41`, as `ct0184`. `ty1635b` and
+  `ty1646c` pass at both pins, and so do the 18 re-spelled rows and the 4 `sh` rows.
 
 ## Other known defects, for deduplication only (not in `known/`)
 

@@ -8,14 +8,14 @@ mod:ty1657;
 func:v32 = int32(int32:x) never fails { pass x; };
 
 func:main = int32(cstring[]:_~argv) {
-    frac32:a = (raw v32(3i32) => frac32) + ((raw v32(1i32) => frac32) / (3i32 => frac32));
+    frac32:a = (raw v32(3i32) =>! frac32) + ((raw v32(1i32) =>! frac32) / (3i32 => frac32));
     string:s = `&{ a }`;
     if (!(string_equals(s, "3 1/3"))) { exit 10i32; }
-    frac32:two58 = (raw v32(2i32) => frac32) + ((raw v32(5i32) => frac32) / (8i32 => frac32));
+    frac32:two58 = (raw v32(2i32) =>! frac32) + ((raw v32(5i32) =>! frac32) / (8i32 => frac32));
     frac32:n = -two58;
     string:t = `&{ n }`;
     if (!(string_equals(t, "-2 5/8"))) { exit 11i32; }
-    frac32:z = raw v32(0i32) => frac32;
+    frac32:z = raw v32(0i32) =>! frac32;
     string:u = `&{ z }`;
     if (!(string_equals(u, "0"))) { exit 12i32; }
     frac32:e = ERR;

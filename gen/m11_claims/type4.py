@@ -5,6 +5,7 @@ Dimensional types, frac, complex, the removed `binary`, `buffer`, the library ti
 Part C of TYPE 661-2122 (S65). Every expectation below is written from the reference's
 TEXT, before any program ran.
 """
+import re
 from m11lib import *
 from m11_tyhelp import *
 from m11_tyhelp import _fn, _body
@@ -130,7 +131,11 @@ claim("ty1634c", D, 1634, "Negation is unary `-` (through the same core).", "rul
 claim("ty1635", D, 1635, "**The five invariants hold after every operation**", "rule",
       "The invariants hold: -(2 5/8) is whole -3 and num 3 over 8 (num >= 0 when whole != 0, the sign on "
       "whole), and 1/2 - 5/6 is whole 0, num -1, denom 3 (the sign on num).",
-      expect="run:0",
+      expect="refuse:NITPICK-TYPE-009",
+      pin=dict(commit="84f79d41", doc="DECISIONS", line=24906,
+               quote="A same-width cast is refused, `NITPICK-TYPE-009`", was="run:0",
+               also=[dict(doc="TYPE", line=1986,
+                          quote="**The invariants hold after every operation** (D-347, landing 97)")]),
       src=prog_("""    frac32:two58 = (raw v32(2i32) => frac32) + %s;
     frac32:n = -two58;
     if (n.whole != -3i32) { exit 10i32; }
@@ -142,6 +147,21 @@ claim("ty1635", D, 1635, "**The five invariants hold after every operation**", "
     if (d.denom != 3u32) { exit 15i32; }
     exit 0i32;""" % (frac_of(5, 8), frac_of(1, 2), frac_of(5, 6))),
       wrong="10-15: an invariant broken")
+claim("ty1635b", D, 1635, "**The invariants hold after every operation** (D-347, landing 97)", "rule",
+      "The invariants hold (D-347): -(2 5/8) is whole -2, num -5, denom 8 (whole and num never have "
+      "opposite signs), and 1/2 - 5/6 is whole 0, num -1, denom 3.",
+      expect="run:0", pin=dict(commit="84f79d41", line=1986, last=1991, only=True),
+      src=prog_("""    frac32:two58 = (raw v32(2i32) =>! frac32) + ((raw v32(5i32) =>! frac32) / (8i32 => frac32));
+    frac32:n = -two58;
+    if (n.whole != -2i32) { exit 10i32; }
+    if (n.num != -5i32) { exit 11i32; }
+    if (n.denom != 8u32) { exit 12i32; }
+    frac32:d = ((raw v32(1i32) =>! frac32) / (2i32 => frac32)) - ((raw v32(5i32) =>! frac32) / (6i32 => frac32));
+    if (d.whole != 0i32) { exit 13i32; }
+    if (d.num != -1i32) { exit 14i32; }
+    if (d.denom != 3u32) { exit 15i32; }
+    exit 0i32;"""),
+      wrong="10-12: the floor form (whole -3, num 3); 13-15: a broken sign rule")
 claim("ty1637", D, 1637, "\"Call `frac_simplify` yourself\" was a latent-ERR", "rule",
       "`frac_simplify` is gone: calling it is refused.", expect="refuse",
       src=prog_("""    frac32:a = %s;
@@ -183,7 +203,10 @@ claim("ty1644", D, 1644, "reduced form that still exceeds the width — is ERR",
       wrong="a trap, or 10: rounded or wrapped")
 claim("ty1646", D, 1646, "`int => frac` is the lossless entry", "rule",
       "`int => frac` is the lossless entry: 7 is `{7, 0, 1}`.",
-      expect="run:0",
+      expect="refuse:NITPICK-TYPE-009",
+      pin=dict(commit="84f79d41", doc="DECISIONS", line=24906,
+               quote="A same-width cast is refused, `NITPICK-TYPE-009`", was="run:0",
+               also=[dict(doc="TYPE", line=2004, quote="`int => frac` is the lossless entry (`{v, 0, 1}`)")]),
       src=prog_("""    frac32:a = raw v32(7i32) => frac32;
     if (a.whole != 7i32) { exit 10i32; }
     if (a.num != 0i32) { exit 11i32; }
@@ -195,6 +218,28 @@ claim("ty1646b", D, 1646, "**No literals**", "rule",
       src=prog_("""    frac32:a = 5frac32;
     exit 0i32;"""),
       wrong="accepted")
+claim("ty1646c", D, 1646,
+      "A cast from an integer into a `frac` converts with `=>` exactly when every value of the source has a whole",
+      "rule",
+      "`int => frac` is the lossless entry, `{7, 0, 1}`: a narrower integer and a constant that fits "
+      "convert with `=>`, a same-width non-constant with `=>!` (D-380).",
+      expect="run:0",
+      pin=dict(commit="84f79d41", doc="DECISIONS", line=24904, last=24912, only=True,
+               also=[dict(doc="TYPE", line=2004, quote="`int => frac` is the lossless entry (`{v, 0, 1}`)")]),
+      src=prog_("""    frac32:a = raw v16(7i16) => frac32;
+    frac32:b = 7i32 => frac32;
+    frac32:c = raw v32(7i32) =>! frac32;
+    if (a.whole != 7i32) { exit 10i32; }
+    if (a.num != 0i32) { exit 11i32; }
+    if (a.denom != 1u32) { exit 12i32; }
+    if (b.whole != 7i32) { exit 13i32; }
+    if (b.num != 0i32) { exit 14i32; }
+    if (b.denom != 1u32) { exit 15i32; }
+    if (c.whole != 7i32) { exit 16i32; }
+    if (c.num != 0i32) { exit 17i32; }
+    if (c.denom != 1u32) { exit 18i32; }
+    exit 0i32;"""),
+      wrong="10-12: the narrower cast; 13-15: the constant; 16-18: the `=>!` road")
 claim("ty1647", D, 1647, "No `pick` selectors", "rule",
       "There are no frac pick selectors: a pick on a frac is refused.", expect="refuse",
       src=prog_("""    frac32:a = raw v32(1i32) => frac32;
@@ -1292,3 +1337,21 @@ for _id, _pairs in (("ty1987", [(" = @x =>! any->;", " = (@x) =>! any->;")]),
     refix(_id, "run 1: `@x =>! any->` parses as `@(x =>! any->)`, an `any->->` (TYPE-007); the address "
           "is taken first, `(@x) =>! any->`" + ("" if _id == "ty1987" else
                                                " (this refusal had agreed for that reason)"), _pairs)
+
+
+# ------------------------------------------------------------------ 84f79d41 (rule 177 as amended: batch (a), PROGRESS.md S111)
+WHY_D380 = ("84f79d41: D-380 refuses a same-width intN => fracN that is no constant (NITPICK-TYPE-009, "
+            "DECISIONS l.24906, l.24912); the operand is spelled `=>!`, D-380's road (d380_int_frac_bang.npk); "
+            "the claim and its expectation are unchanged")
+
+
+def _bang_frac(cid, why):
+    c = next(c for c in CLAIMS if c["id"] == cid)
+    pairs = sorted(set(re.findall(r"raw v(?:8|16|32|64)\(-?\d+i(?:8|16|32|64)\) => frac(?:8|16|32|64)", c["src"])))
+    assert pairs, cid
+    refix(cid, why, [(p, p.replace(" => ", " =>! ")) for p in pairs])
+
+
+for _cid in ("ty1619", "ty1620", "ty1621", "ty1622", "ty1624", "ty1631", "ty1634c", "ty1642", "ty1643",
+             "ty1644", "ty1651", "ty1652", "ty1652b", "ty1654", "ty1657", "ty1658"):
+    _bang_frac(_cid, WHY_D380)

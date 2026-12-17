@@ -24,6 +24,7 @@ errors fixed (ids renamed to their lines, quotes moved to the lines that hold th
 and every claim's text and expectation read against its line; the full text around
 each claim is re-read at triage for every claim whose program disagrees.
 """
+import re
 from m11lib import *
 
 covers("VERIFICATION", 846, 1247)
@@ -2166,3 +2167,22 @@ refix("vf0866d", "run 1: the field rule `$ > 0` refused the vacant value (TYPE-0
       "reading `t` while its `$$m` claim lived is BORROW-013 (D-286): the pointer is `@t`, an address "
       "that claims nothing, so the write still goes through a pointer",
       [("Tk->:p = $$m t;", "Tk->:p = @t;")], field="sh")
+
+
+# ------------------------------------------------------------------ 84f79d41 (rule 177 as amended: batch (a), PROGRESS.md S111)
+WHY_D380 = ("84f79d41: D-380 refuses a same-width intN => fracN that is no constant (NITPICK-TYPE-009, "
+            "DECISIONS l.24906, l.24912); the operand is spelled `=>!`, D-380's road (d380_int_frac_bang.npk); "
+            "the claim and its expectation are unchanged")
+
+
+def _bang_frac(cid, why, field="src"):
+    c = next(c for c in CLAIMS if c["id"] == cid)
+    pairs = sorted(set(re.findall(r"raw v(?:8|16|32|64)\(-?\d+i(?:8|16|32|64)\) => frac(?:8|16|32|64)", c[field])))
+    assert pairs, cid
+    refix(cid, why, [(p, p.replace(" => ", " =>! ")) for p in pairs], field=field)
+
+
+_bang_frac("vf0963", WHY_D380)
+_bang_frac("vf1138", WHY_D380)
+for _cid in ("vf0962", "vf1037", "vf1137", "vf1245"):
+    _bang_frac(_cid, WHY_D380, field="sh")

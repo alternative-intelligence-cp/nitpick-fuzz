@@ -4012,6 +4012,33 @@ A fresh VM of the same kind as sessions 2–4: `.work/` did not exist.
   `2e1cb4a` `ct0184` is accepted (a KNOWN FAILURE until the re-pin; `KNOWN_DEFECTS.md`), `ct0184b` exits 0.
   Nothing else changed in `m10/`, `m11/` or any other claim.
 
+- **S111 — rule 177 as amended, batch (a): the 20 TYPE-009 rows (D-380) re-coded through their generators
+  (nitpick-libs_53's dispatch, 2026-12-16).** **rule 177 (rulings l.69718, amended at l.70075) overrides S45 for a claim that a reference line at the pin retires or changes; S45, S36 and S109 stand for everything else.**
+  At `84f79d41` D-380 refuses a same-width non-constant `intN => fracN` (NITPICK-TYPE-009; `=>!` is the road). Of the
+  20 rows, 18 use the cast only to build an operand (INCIDENTAL, rule 177(b); top_15's ruling P-1): each program is
+  re-spelled `raw vN(K) =>! fracN` through `refix`, its expectation unchanged. The subject of each: `ty1619`, `ty1620`,
+  `ty1621`, `ty1622` the layout (size) of frac8, frac16, frac32, frac64; `ty1624` the IR layout `{ i32, i32, i32 }` of a
+  frac32 parameter; `ty1631` automatic normalisation; `ty1634c` unary `-`; `ty1642` division by an exact zero giving a
+  sticky ERR; `ty1643` the trap of a tainted operand at a comparison; `ty1644` overflow in normalisation giving ERR;
+  `ty1651` frac-to-frac `=>` widening and `=>!` narrowing; `ty1652` a narrowing that absorbs as ERR; `ty1652b`
+  `frac =>! flt64` rounding; `ty1654` `frac =>! intN` truncating toward zero; `ty1657` ToString's renderings; `ty1658`
+  that frac arithmetic is a prelude call (the `ir:` pattern); `vf0963` and `vf1138` the frac guard's kept TbbErr trap.
+  Two are the claim's subject: `ty1646` (the `int => frac` entry) and `ty1635` (its invariants, also retired by D-347):
+  the program stays, the expectation becomes `refuse:NITPICK-TYPE-009` with the pin line, and the new rows `ty1646c` and
+  `ty1635b` test what the reference now says (expectations written before any run). F-1 (top_15's P-4 (ii)): the four
+  `sh:0` claims `vf0962`, `vf1037`, `vf1137`, `vf1245` were MEASURED at `84f79d41` first: each FAILED (script exit 3,
+  `npkc` exit 1, `NITPICK-TYPE-009` at `p.npk:10:30` and `:11:30`, `P_FRAC`'s two `raw v32(K) => frac32`), each INCIDENTAL (the
+  casts build the operands of the `err-exit` row the claim counts); each is re-spelled `=>!` through
+  `refix(..., field="sh")` (2 sites each). The generator gained two optional keys on `pin` (`doc`, `also`; control G0:
+  with only that change the regenerated `m11/` equals `faa27bb`'s, `diff -r` empty after normalising `EXPECT.tsv`'s
+  absolute `--out` paths). Controls (177(c)): each re-spelled program holds its claim's construct, 0 old-form and the
+  named number of `=>!` sites; `diff -rq` of the regenerated `m10/` and `m11/` against `faa27bb` lists exactly the 28
+  named paths (the plan's 24 plus the four `.sh`), `m10/` none; one byte planted in `m11/programs/ct0100.npk` showed
+  one more path and, removed, the 28 again. Run at `84f79d41` and `2e1cb4a` (LLVM 20.1.8, the runner's judge): at
+  `84f79d41` all 26 changed or new ids AGREE (`ty1635`, `ty1646` refused `NITPICK-TYPE-009`, npkc 1); at `2e1cb4a` 24
+  AGREE and `ty1635` and `ty1646` fail as `accepted` (KNOWN FAILURES; `KNOWN_DEFECTS.md`). Nothing else changed in
+  `m10/`, `m11/` or any other claim.
+
 ## Log
 
 - 2026-09-25 (session 1, this branch): started at M0.1 with nothing ticked.
@@ -4351,3 +4378,9 @@ A fresh VM of the same kind as sessions 2–4: `.work/` did not exist.
   `run:0`) with the generator's optional `pin` field; regenerated; the changed paths equal the named four; supersedes
   `03ca0ef`; `KNOWN_DEFECTS.md` records the old and new expectations and the known failure of `ct0184` at `2e1cb4a`;
   S110.
+
+- 2026-12-16 (nitpick-libs_53's worker, rule 177 as amended, batch (a)): re-coded `ty1635` and `ty1646`
+  (expectation `refuse:NITPICK-TYPE-009`, pin DECISIONS l.24906) through `gen/m11_claims/type4.py` and added
+  `ty1635b`, `ty1646c`; re-spelled the incidental `raw vN(K) => fracN` of 18 rows and, measured first, of the four
+  `sh:0` claims, through `refix`; the generator's `pin` gained `doc` and `also`; regenerated; the changed paths equal
+  the 28 named; `KNOWN_DEFECTS.md` records the old and new expectations and the known failures at `2e1cb4a`; S111.

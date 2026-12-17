@@ -1,7 +1,10 @@
 // M11 ty1646 -- meta/specs/TYPE_REFERENCE.md:1646 (rule)
 // quote: `int => frac` is the lossless entry
+// pin 84f79d41 meta/specs/DECISIONS.md:24906: A same-width cast is refused, `NITPICK-TYPE-009`
+// pin 84f79d41 meta/specs/TYPE_REFERENCE.md:2004: `int => frac` is the lossless entry (`{v, 0, 1}`)
 // claim: `int => frac` is the lossless entry: 7 is `{7, 0, 1}`.
-// expect: run:0
+// expect: refuse:NITPICK-TYPE-009
+// was: run:0 at HUNT2 9126350 (rule 177: the pin's text retires it)
 // wrong: refused, or 10-12
 mod:ty1646;
 

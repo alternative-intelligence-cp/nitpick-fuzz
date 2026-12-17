@@ -56,6 +56,10 @@ A claim:
             then serves just the id and the coverage, and `quote` is the pin's);
             `was` is the expectation the HUNT2 text gave, kept in the record when
             the pin's text retires it. Rendered only for a claim that sets it.
+            Two optional keys: `doc` (a DOCS key or "DECISIONS"; default the
+            claim's) names the reference the pin's line is in, and `also` (a
+            list of dict(doc?, line, quote), each checked; default doc the
+            pin's) adds further pin lines.
 
   excluded(doc, line, reason)
     a table (its header row at `line`) whose body rows are not claims, e.g. a
@@ -222,8 +226,15 @@ def normalize_expect(e):
 
 
 # ---------------------------------------------------------------- the reference scan
+PIN_DOCS = {"DECISIONS": "meta/specs/DECISIONS.md"}
+
+
+def ref_path(name):
+    return PIN_DOCS[name] if name in PIN_DOCS else DOCS[name][1]
+
+
 def doc_lines(doc, tree="hunt2"):
-    path = os.path.join(ROOT, ".work", tree, DOCS[doc][1])
+    path = os.path.join(ROOT, ".work", tree, ref_path(doc))
     with open(path, encoding="utf-8") as f:
         return f.read().split("\n")
 

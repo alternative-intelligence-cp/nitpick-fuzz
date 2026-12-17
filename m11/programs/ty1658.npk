@@ -10,7 +10,7 @@ func:v32 = int32(int32:x) never fails { pass x; };
 func:m11fa = frac32(frac32:a, frac32:b) never fails { pass (a + b); };
 
 func:main = int32(cstring[]:_~argv) {
-    frac32:s = raw m11fa(((raw v32(1i32) => frac32) / (2i32 => frac32)), ((raw v32(1i32) => frac32) / (3i32 => frac32)));
+    frac32:s = raw m11fa(((raw v32(1i32) =>! frac32) / (2i32 => frac32)), ((raw v32(1i32) =>! frac32) / (3i32 => frac32)));
     if (s.num != 5i32) { exit 10i32; }
     exit 0i32;
 };

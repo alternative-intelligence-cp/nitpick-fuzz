@@ -8,7 +8,7 @@ mod:ty1621;
 func:v32 = int32(int32:x) never fails { pass x; };
 
 func:main = int32(cstring[]:_~argv) {
-    frac32:a = ((raw v32(1i32) => frac32) / (3i32 => frac32));
+    frac32:a = ((raw v32(1i32) =>! frac32) / (3i32 => frac32));
     int32:wh = a.whole;
     int32:nu = a.num;
     uint32:de = a.denom;

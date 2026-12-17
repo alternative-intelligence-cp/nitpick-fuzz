@@ -14,8 +14,8 @@ func:ffr = int32(frac32:a, frac32:b) never fails {
     pass 0i32;
 };
 func:main = int32(cstring[]:_~argv) {
-    frac32:x = raw v32(1i32) => frac32;
-    frac32:y = raw v32(2i32) => frac32;
+    frac32:x = raw v32(1i32) =>! frac32;
+    frac32:y = raw v32(2i32) =>! frac32;
     discard(raw ffr(x, y));
     exit 0i32;
 };

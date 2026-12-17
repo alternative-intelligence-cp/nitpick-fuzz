@@ -8,10 +8,10 @@ mod:ty1631;
 func:v32 = int32(int32:x) never fails { pass x; };
 
 func:main = int32(cstring[]:_~argv) {
-    frac32:a = ((raw v32(1i32) => frac32) / (2i32 => frac32)) + ((raw v32(1i32) => frac32) / (3i32 => frac32));
+    frac32:a = ((raw v32(1i32) =>! frac32) / (2i32 => frac32)) + ((raw v32(1i32) =>! frac32) / (3i32 => frac32));
     if (a.num != 5i32) { exit 10i32; }
     if (a.denom != 6u32) { exit 11i32; }
-    frac32:b = ((raw v32(2i32) => frac32) / (4i32 => frac32));
+    frac32:b = ((raw v32(2i32) =>! frac32) / (4i32 => frac32));
     if (b.num != 1i32) { exit 12i32; }
     if (b.denom != 2u32) { exit 13i32; }
     exit 0i32;

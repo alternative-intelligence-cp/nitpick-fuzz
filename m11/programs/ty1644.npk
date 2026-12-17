@@ -8,7 +8,7 @@ mod:ty1644;
 func:v8 = int8(int8:x) never fails { pass x; };
 
 func:main = int32(cstring[]:_~argv) {
-    frac8:a = raw v8(100i8) => frac8;
+    frac8:a = raw v8(100i8) =>! frac8;
     frac8:s = a + a;
     if (!(is_err(s))) { exit 10i32; }
     exit 0i32;

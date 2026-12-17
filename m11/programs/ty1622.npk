@@ -8,7 +8,7 @@ mod:ty1622;
 func:v64 = int64(int64:x) never fails { pass x; };
 
 func:main = int32(cstring[]:_~argv) {
-    frac64:a = ((raw v64(1i64) => frac64) / (3i64 => frac64));
+    frac64:a = ((raw v64(1i64) =>! frac64) / (3i64 => frac64));
     int64:wh = a.whole;
     int64:nu = a.num;
     uint64:de = a.denom;

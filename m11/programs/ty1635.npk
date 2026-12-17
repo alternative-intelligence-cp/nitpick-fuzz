@@ -1,7 +1,10 @@
 // M11 ty1635 -- meta/specs/TYPE_REFERENCE.md:1635 (rule)
 // quote: **The five invariants hold after every operation**
+// pin 84f79d41 meta/specs/DECISIONS.md:24906: A same-width cast is refused, `NITPICK-TYPE-009`
+// pin 84f79d41 meta/specs/TYPE_REFERENCE.md:1986: **The invariants hold after every operation** (D-347, landing 97)
 // claim: The invariants hold: -(2 5/8) is whole -3 and num 3 over 8 (num >= 0 when whole != 0, the sign on whole), and 1/2 - 5/6 is whole 0, num -1, denom 3 (the sign on num).
-// expect: run:0
+// expect: refuse:NITPICK-TYPE-009
+// was: run:0 at HUNT2 9126350 (rule 177: the pin's text retires it)
 // wrong: 10-15: an invariant broken
 mod:ty1635;
 

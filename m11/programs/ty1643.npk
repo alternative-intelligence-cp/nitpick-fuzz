@@ -9,7 +9,7 @@ func:v32 = int32(int32:x) never fails { pass x; };
 
 func:main = int32(cstring[]:_~argv) {
     frac32:e = ERR;
-    frac32:a = raw v32(5i32) => frac32;
+    frac32:a = raw v32(5i32) =>! frac32;
     if (e < a) { exit 10i32; }
     exit 11i32;
 };

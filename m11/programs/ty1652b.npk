@@ -8,7 +8,7 @@ mod:ty1652b;
 func:v32 = int32(int32:x) never fails { pass x; };
 
 func:main = int32(cstring[]:_~argv) {
-    flt64:f = ((raw v32(1i32) => frac32) / (3i32 => frac32)) =>! flt64;
+    flt64:f = ((raw v32(1i32) =>! frac32) / (3i32 => frac32)) =>! flt64;
     if (!(f > 0.3333f64)) { exit 10i32; }
     if (!(f < 0.3334f64)) { exit 11i32; }
     exit 0i32;

@@ -10,7 +10,7 @@ answer), `refuse[:CODE]` (npkc 1), `compile` (npkc 0 and both legs build),
 `ir:RE`/`ir!:RE` (the emitted IR does/does not match), `sh:N` (a script's exit).
 A trap exits its `failsafe` arm's code: HeapBadRequest 91, HeapOom 92, IntOverflow 93, OutOfBounds 94, Unreachable 95, WildLeak 96, DivByZero 97, DivOverflow 98, StaleHandle 100, DeadlineExceeded 101, ChannelClosed 102, DriverLeak 103, IoEof 104, WouldBlock 105, StackExhausted 106, MachineFault 107, LimitViolated 108, DecreasesViolated 109, TbbErr 110, ShiftRange 111, CastRange 112, BadStep 113, BorrowOverlap 114, RequiresViolated 115, EnsuresViolated 116, InvariantViolated 117, Interrupted 118, NotFound 119, Exists 120, CrossDevice 121, BadPath 122.
 
-**3386 claims: 2873 testable, 513 untestable** (each with its reason).
+**3388 claims: 2875 testable, 513 untestable** (each with its reason).
 
 | reference | claims | examples | rows | rules | testable | untestable |
 |---|---|---|---|---|---|---|
@@ -26,7 +26,7 @@ A trap exits its `failsafe` arm's code: HeapBadRequest 91, HeapOom 92, IntOverfl
 | MODULE | 139 | 7 | 3 | 129 | 124 | 15 |
 | OP | 159 | 0 | 87 | 72 | 157 | 2 |
 | TRAITS | 119 | 19 | 16 | 84 | 115 | 4 |
-| TYPE | 897 | 47 | 237 | 613 | 847 | 50 |
+| TYPE | 899 | 47 | 237 | 615 | 849 | 50 |
 | VERIFICATION | 716 | 11 | 146 | 559 | 473 | 243 |
 
 The line ranges extracted (each module declares its own with `covers()`; coverage
@@ -2628,14 +2628,16 @@ Tables whose rows are not claims:
 | `ty1634` | 1634 | rule | “bitwise. Same-width only.” | Bitwise `&` on frac is refused. | `refuse` |
 | `ty1634b` | 1634 | rule | “bitwise. Same-width only.” | frac operators are same-width only: `frac32 + frac64` is refused. | `refuse` |
 | `ty1634c` | 1634 | rule | “Negation is unary `-` (through the same core).” | Unary `-` negates a frac: -(1/3) has numerator -1. | `run:0` |
-| `ty1635` | 1635 | rule | “**The five invariants hold after every operation**” | The invariants hold: -(2 5/8) is whole -3 and num 3 over 8 (num >= 0 when whole != 0, the sign on whole), and 1/2 - 5/6 is whole 0, num -1, denom 3 (the sign on num). | `run:0` |
+| `ty1635` | 1635 | rule | “**The five invariants hold after every operation**” (HUNT2); at `84f79d41` DECISIONS l.24906: “A same-width cast is refused, `NITPICK-TYPE-009`”; also TYPE l.1986: “**The invariants hold after every operation** (D-347, landing 97)” | The invariants hold: -(2 5/8) is whole -3 and num 3 over 8 (num >= 0 when whole != 0, the sign on whole), and 1/2 - 5/6 is whole 0, num -1, denom 3 (the sign on num). | `refuse:NITPICK-TYPE-009` (was `run:0` at HUNT2) |
+| `ty1635b` | 1635 | rule | at `84f79d41` l.1986-1991: “**The invariants hold after every operation** (D-347, landing 97)” | The invariants hold (D-347): -(2 5/8) is whole -2, num -5, denom 8 (whole and num never have opposite signs), and 1/2 - 5/6 is whole 0, num -1, denom 3. | `run:0` |
 | `ty1637` | 1637 | rule | “"Call `frac_simplify` yourself" was a latent-ERR” | `frac_simplify` is gone: calling it is refused. | `refuse` |
 | `ty1639` | 1639 | rule | “is `{minN, minN, 0}` canonically, and `is_err` answers the” | A frac's ERR is `{min, min, 0}`, and `is_err` is true for it. | `run:0` |
 | `ty1642` | 1642 | rule | “division by an exact zero yields ERR” | frac division by an exact zero yields ERR, and ERR is sticky. | `run:0` |
 | `ty1643` | 1643 | rule | “operand at a comparison traps (” | A tainted frac at a comparison traps (-4100, TbbErr). | `trap:TbbErr` |
 | `ty1644` | 1644 | rule | “reduced form that still exceeds the width — is ERR” | A result whose reduced form exceeds the width is ERR: frac8 100 + 100. | `run:0` |
-| `ty1646` | 1646 | rule | “`int => frac` is the lossless entry” | `int => frac` is the lossless entry: 7 is `{7, 0, 1}`. | `run:0` |
+| `ty1646` | 1646 | rule | “`int => frac` is the lossless entry” (HUNT2); at `84f79d41` DECISIONS l.24906: “A same-width cast is refused, `NITPICK-TYPE-009`”; also TYPE l.2004: “`int => frac` is the lossless entry (`{v, 0, 1}`)” | `int => frac` is the lossless entry: 7 is `{7, 0, 1}`. | `refuse:NITPICK-TYPE-009` (was `run:0` at HUNT2) |
 | `ty1646b` | 1646 | rule | “**No literals**” | There are no frac literals: `5frac32` is refused. | `refuse` |
+| `ty1646c` | 1646 | rule | at `84f79d41` DECISIONS l.24904-24912: “A cast from an integer into a `frac` converts with `=>` exactly when every value of the source has a whole”; also TYPE l.2004: “`int => frac` is the lossless entry (`{v, 0, 1}`)” | `int => frac` is the lossless entry, `{7, 0, 1}`: a narrower integer and a constant that fits convert with `=>`, a same-width non-constant with `=>!` (D-380). | `run:0` |
 | `ty1647` | 1647 | rule | “No `pick` selectors” | There are no frac pick selectors: a pick on a frac is refused. | `refuse` |
 | `ty1649` | 1649 | rule | “**Members `.whole` / `.num` / `.denom`** are read-only component views” | The members are not places: assigning `.num` is refused. | `refuse` |
 | `ty1651` | 1651 | rule | “**Casts**: widths widen `=>`, narrow `=>!`” | A frac widens with `=>` and narrows with `=>!`, keeping the value. | `run:0` |

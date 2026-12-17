@@ -8,9 +8,9 @@ mod:vf1138;
 func:v32 = int32(int32:x) never fails { pass x; };
 
 func:main = int32(cstring[]:_~argv) {
-    frac32:z = raw v32(0i32) => frac32;
-    frac32:e = (raw v32(5i32) => frac32) / z;
-    frac32:one = raw v32(1i32) => frac32;
+    frac32:z = raw v32(0i32) =>! frac32;
+    frac32:e = (raw v32(5i32) =>! frac32) / z;
+    frac32:one = raw v32(1i32) =>! frac32;
     if (e < one) { exit 10i32; }
     exit 11i32;
 };

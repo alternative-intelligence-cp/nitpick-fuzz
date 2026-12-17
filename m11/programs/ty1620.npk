@@ -8,7 +8,7 @@ mod:ty1620;
 func:v16 = int16(int16:x) never fails { pass x; };
 
 func:main = int32(cstring[]:_~argv) {
-    frac16:a = ((raw v16(1i16) => frac16) / (3i16 => frac16));
+    frac16:a = ((raw v16(1i16) =>! frac16) / (3i16 => frac16));
     int16:wh = a.whole;
     int16:nu = a.num;
     uint16:de = a.denom;

@@ -81,14 +81,16 @@ def check(docs, rng):
                 (not (1 <= c["line"] <= len(dl)) or c["quote"] not in dl[c["line"] - 1]):
             errs.append("%s: quote %r not on %s line %d" % (where, c["quote"][:60], c["doc"], c["line"]))
         if pin:
-            try:
-                pl = L.doc_lines(c["doc"], "ref" + pin["commit"])
-                pq = pin.get("quote", c["quote"])
-                if not (1 <= pin["line"] <= len(pl)) or pq not in pl[pin["line"] - 1]:
-                    errs.append("%s: pin quote %r not on %s line %d at %s" % (
-                        where, pq[:60], c["doc"], pin["line"], pin["commit"]))
-            except OSError as e:
-                errs.append("%s: no reference tree .work/ref%s (%s)" % (where, pin["commit"], e.strerror))
+            for x in [pin] + list(pin.get("also", [])):
+                xdoc = x.get("doc", pin.get("doc", c["doc"]))
+                try:
+                    pl = L.doc_lines(xdoc, "ref" + pin["commit"])
+                    pq = x.get("quote", c["quote"]) if x is pin else x["quote"]
+                    if not (1 <= x["line"] <= len(pl)) or pq not in pl[x["line"] - 1]:
+                        errs.append("%s: pin quote %r not on %s line %d at %s" % (
+                            where, pq[:60], xdoc, x["line"], pin["commit"]))
+                except OSError as e:
+                    errs.append("%s: no reference tree .work/ref%s (%s)" % (where, pin["commit"], e.strerror))
         if c["kind"] not in ("example", "row", "rule"):
             errs.append("%s: kind %r" % (where, c["kind"]))
         if not any(a <= c["line"] <= b for a, b in L.covered_ranges(c["doc"], c["module"])):
@@ -159,18 +161,28 @@ def pin_span(p):
     return "%d" % p["line"] + ("-%d" % p["last"] if p.get("last") else "")
 
 
+def pin_doc_note(pin, c):
+    return (" " + pin["doc"]) if pin.get("doc") and pin["doc"] != c["doc"] else ""
+
+
 def render_program(c):
     pin = c.get("pin")
     if pin and pin.get("only"):
-        head = ["// M11 %s -- %s:%s at %s (%s)" % (c["id"], L.DOCS[c["doc"]][1], pin_span(pin),
+        head = ["// M11 %s -- %s:%s at %s (%s)" % (c["id"], L.ref_path(pin.get("doc", c["doc"])), pin_span(pin),
                                                     pin["commit"], c["kind"]),
                 "// quote: " + c["quote"].strip()]
+        for x in pin.get("also", []):
+            head.append("// pin %s %s:%s: %s" % (pin["commit"], L.ref_path(x.get("doc", pin.get("doc", c["doc"]))),
+                                                x["line"], x["quote"].strip()))
     else:
         head = ["// M11 %s -- %s:%d (%s)" % (c["id"], L.DOCS[c["doc"]][1], c["line"], c["kind"]),
                 "// quote: " + c["quote"].strip()]
         if pin:
-            head.append("// pin %s %s:%s: %s" % (pin["commit"], L.DOCS[c["doc"]][1], pin_span(pin),
+            head.append("// pin %s %s:%s: %s" % (pin["commit"], L.ref_path(pin.get("doc", c["doc"])), pin_span(pin),
                                                 pin["quote"].strip()))
+            for x in pin.get("also", []):
+                head.append("// pin %s %s:%s: %s" % (pin["commit"], L.ref_path(x.get("doc", pin.get("doc", c["doc"]))),
+                                                    x["line"], x["quote"].strip()))
     head += ["// claim: " + c["text"],
              "// expect: " + c["expect"] + (("   heap " + c["heap"]) if c["heap"] else "")]
     if pin and pin.get("was"):
@@ -288,11 +300,16 @@ def write(docs, out=OUT):
             q = "“%s”" % md(c["quote"].strip())
             pin = c.get("pin")
             if pin and pin.get("only"):
-                q = "at `%s` l.%s: %s" % (pin["commit"], pin_span(pin), q)
+                q = "at `%s`%s l.%s: %s" % (pin["commit"], pin_doc_note(pin, c), pin_span(pin), q)
             elif pin:
-                q += " (HUNT2); at `%s` l.%s: “%s”" % (pin["commit"], pin_span(pin), md(pin["quote"].strip()))
+                q += " (HUNT2); at `%s`%s l.%s: “%s”" % (pin["commit"], pin_doc_note(pin, c), pin_span(pin),
+                                                       md(pin["quote"].strip()))
                 if pin.get("was"):
                     exp += " (was `%s` at HUNT2)" % pin["was"]
+            if pin:
+                for x in pin.get("also", []):
+                    q += "; also %s l.%s: “%s”" % (x.get("doc", pin.get("doc", c["doc"])), x["line"],
+                                                  md(x["quote"].strip()))
             Lh.append("| `%s` | %d | %s | %s | %s | %s |" % (
                 c["id"], c["line"], c["kind"], q, md(c["text"]), exp))
         ex = [e for e in L.EXCLUDED if e["doc"] == d]
