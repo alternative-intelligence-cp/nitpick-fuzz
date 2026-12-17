@@ -1528,3 +1528,12 @@ refix("as0300", "the `$$m` claim stays live to the end of its scope, so the read
 refix("as0352", "`move(mk())` was refused for the call's `Result` (TYPE-007, S55), not for its operand being a value; "
       "the operand is now `raw mk()`, a value and no place",
       [("    string:t = move(mk());", "    string:t = move(raw mk());")])
+
+
+# ------------------------------------------------------------------ 84f79d41 (rule 177 as amended: the owed rows, PROGRESS.md S114)
+refix("as0437", "84f79d41: a pointer not of `wild` provenance enters a `wild` slot only through `v =>! wild T->` "
+      "(MEMORY l.168, landing 177c, DEF-423, D-223 amended), so the plain `p => wild int8->` is NITPICK-BORROW-011 "
+      "at 13:23; AST l.470's example `p => wild int8->` is STALE text (the compiler manager confirmed it, "
+      "management_171, rulings l.71699; fixed in the compiler's 177d2v2 record commit); the cast target's "
+      "qualifier, the claim's subject, is spelled `p =>! wild int8->`; the claim and its expectation are unchanged",
+      [("wild int8->:w = p => wild int8->;", "wild int8->:w = p =>! wild int8->;")])

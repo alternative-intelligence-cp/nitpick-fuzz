@@ -590,12 +590,34 @@ claim("ty1745b", D, 1745, "<-(#ptr_add<int32>(buf.ptr =>! wild int32->, 0i64)) =
       wrong="refused (BORROW-011 at the cast), or 10-13")
 claim("ty1754", D, 1754, "`buffer_new(n)` — `int64 → buffer`, **never fails**", "rule",
       "`buffer_new(n)` gives n zeroed bytes with len == cap == n, and `.ptr` is a `uint8->`.",
-      expect="run:0",
+      # rule 177 as amended, SUBJECT branch (top_15's rulings 2026-12-16 23:2x, t15_rulings54.txt): TYPE l.2144-2145
+      # at the pin CHANGES the claim (`.ptr` is of WILD provenance and enters a plain binding only as
+      # `b.ptr =>! uint8->`); the code is the census's (fz_moved.tsv), TYPE-106 at the subject's site, line 14
+      # (`uint8->:p = b.ptr;`), the second TYPE-106 at line 15 (`p[...]`); measured at 84f79d41 (census)
+      expect="refuse:NITPICK-TYPE-106",
+      pin=dict(commit="84f79d41", line=2144, last=2145, quote="Members `.ptr` (`uint8->`, of WILD provenance",
+               was="run:0", also=[dict(line=2145, quote="enters a plain binding only as `b.ptr =>! uint8->`")]),
+      note="measured at 84f79d41 (census); no reference line names the code",
       src=prog_("""    buffer:b = buffer_new(raw v64(16i64));
     if (b.len != 16i64) { exit 10i32; }
     if (b.cap != 16i64) { exit 11i32; }
     uint8->:p = b.ptr;
     if (p[raw v64(5i64)] != 0u8) { exit 12i32; }
+    exit 0i32;"""),
+      wrong="refused, or 10-12")
+claim("ty1754b", D, 1754, "Members `.ptr` (`uint8->`, of WILD provenance", "rule",
+      "`buffer_new(n)` gives n zeroed bytes with len == cap == n, and `.ptr` enters a plain binding as "
+      "`b.ptr =>! uint8->`; a byte reads zero through the header's own checked `b.ptr[5]` (TYPE l.2130).",
+      expect="run:0",
+      pin=dict(commit="84f79d41", line=2144, last=2145, only=True,
+               also=[dict(line=2145, quote="enters a plain binding only as `b.ptr =>! uint8->`"),
+                     dict(line=2130, quote="uint8:b0 = buf.ptr[0i64];")]),
+      src=prog_("""    buffer:b = buffer_new(raw v64(16i64));
+    if (b.len != 16i64) { exit 10i32; }
+    if (b.cap != 16i64) { exit 11i32; }
+    uint8->:p = b.ptr =>! uint8->;
+    if (b.ptr[5i64] != 0u8) { exit 12i32; }
+    discard(p);
     exit 0i32;"""),
       wrong="refused, or 10-12")
 claim("ty1755", D, 1755, "`n <= 0` is the EMPTY non-owning buffer", "rule",

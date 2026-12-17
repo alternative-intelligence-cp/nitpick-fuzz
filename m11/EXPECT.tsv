@@ -2184,7 +2184,8 @@ ty1392	TYPE	1392	rule	m11/programs/ty1392.npk	refuse:NITPICK-TYPE-039	-
 ty1396	TYPE	1396	example	m11/programs/ty1396.npk	compile	-
 ty1419	TYPE	1419	rule	m11/programs/ty1419.sh	sh:0	-
 ty1428	TYPE	1428	example	m11/programs/ty1428.npk	run:0	-
-ty1439	TYPE	1439	example	m11/programs/ty1439.npk	compile	-
+ty1439	TYPE	1439	example	m11/programs/ty1439.npk	refuse:NITPICK-TYPE-009	-
+ty1439b	TYPE	1439	example	m11/programs/ty1439b.npk	compile	-
 ty1453	TYPE	1453	row	m11/programs/ty1453.npk	ir:(?s)^define [^@\n]*@"?(?:[\w$]+\.)*main"?\((?=(?:(?!\n\}).)*?load atomic i32, ptr [^,\n]+ seq_cst)	-
 ty1454	TYPE	1454	row	m11/programs/ty1454.npk	ir:(?s)^define [^@\n]*@"?(?:[\w$]+\.)*main"?\((?=(?:(?!\n\}).)*?store atomic i32 [^,\n]+, ptr [^,\n]+ seq_cst)	-
 ty1455	TYPE	1455	row	m11/programs/ty1455.npk	ir:(?s)^define [^@\n]*@"?(?:[\w$]+\.)*main"?\((?=(?:(?!\n\}).)*?atomicrmw xchg ptr [^,\n]+, i32 [^,\n]+ seq_cst)	-
@@ -2296,7 +2297,8 @@ ty1739	TYPE	1739	example	m11/programs/ty1739.npk	run:0	-
 ty1742	TYPE	1742	rule	m11/programs/ty1742.npk	ir:(?s)\A(?=.*?^define [^@\n]*@"?(?:[\w$]+\.)*m11b"?\(\{ ?ptr, i64, i64 ?\}(?=[\s,)]))	-
 ty1745	TYPE	1745	example	m11/programs/ty1745.npk	refuse:NITPICK-BORROW-011	-
 ty1745b	TYPE	1745	example	m11/programs/ty1745b.npk	run:0	-
-ty1754	TYPE	1754	rule	m11/programs/ty1754.npk	run:0	-
+ty1754	TYPE	1754	rule	m11/programs/ty1754.npk	refuse:NITPICK-TYPE-106	-
+ty1754b	TYPE	1754	rule	m11/programs/ty1754b.npk	run:0	-
 ty1755	TYPE	1755	rule	m11/programs/ty1755.npk	run:0	-
 ty1756	TYPE	1756	rule	m11/programs/ty1756.npk	run:42	-
 ty1757	TYPE	1757	rule	m11/programs/ty1757.npk	refuse	-

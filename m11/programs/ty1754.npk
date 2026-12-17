@@ -1,7 +1,10 @@
 // M11 ty1754 -- meta/specs/TYPE_REFERENCE.md:1754 (rule)
 // quote: `buffer_new(n)` — `int64 → buffer`, **never fails**
+// pin 84f79d41 meta/specs/TYPE_REFERENCE.md:2144-2145: Members `.ptr` (`uint8->`, of WILD provenance
+// pin 84f79d41 meta/specs/TYPE_REFERENCE.md:2145: enters a plain binding only as `b.ptr =>! uint8->`
 // claim: `buffer_new(n)` gives n zeroed bytes with len == cap == n, and `.ptr` is a `uint8->`.
-// expect: run:0
+// expect: refuse:NITPICK-TYPE-106
+// was: run:0 at HUNT2 9126350 (rule 177: the pin's text retires it)
 // wrong: refused, or 10-12
 mod:ty1754;
 

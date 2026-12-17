@@ -1,7 +1,10 @@
 // M11 ty1439 -- meta/specs/TYPE_REFERENCE.md:1439 (example)
 // quote: ```llvm
+// pin 84f79d41 meta/specs/TYPE_REFERENCE.md:1780-1785: ```llvm
+// pin 84f79d41 meta/specs/TYPE_REFERENCE.md:1781: arena<T> is made by arena_make(cap)
 // claim: An arena is allocated with `alloc(N)` and a cast: `alloc(N) => arena<T>->` compiles.
-// expect: compile
+// expect: refuse:NITPICK-TYPE-009
+// was: compile at HUNT2 9126350 (rule 177: the pin's text retires it)
 // wrong: refused (another way to make an arena)
 mod:ty1439;
 

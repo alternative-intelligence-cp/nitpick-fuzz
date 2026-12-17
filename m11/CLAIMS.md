@@ -10,7 +10,7 @@ answer), `refuse[:CODE]` (npkc 1), `compile` (npkc 0 and both legs build),
 `ir:RE`/`ir!:RE` (the emitted IR does/does not match), `sh:N` (a script's exit).
 A trap exits its `failsafe` arm's code: HeapBadRequest 91, HeapOom 92, IntOverflow 93, OutOfBounds 94, Unreachable 95, WildLeak 96, DivByZero 97, DivOverflow 98, StaleHandle 100, DeadlineExceeded 101, ChannelClosed 102, DriverLeak 103, IoEof 104, WouldBlock 105, StackExhausted 106, MachineFault 107, LimitViolated 108, DecreasesViolated 109, TbbErr 110, ShiftRange 111, CastRange 112, BadStep 113, BorrowOverlap 114, RequiresViolated 115, EnsuresViolated 116, InvariantViolated 117, Interrupted 118, NotFound 119, Exists 120, CrossDevice 121, BadPath 122.
 
-**3394 claims: 2881 testable, 513 untestable** (each with its reason).
+**3396 claims: 2883 testable, 513 untestable** (each with its reason).
 
 | reference | claims | examples | rows | rules | testable | untestable |
 |---|---|---|---|---|---|---|
@@ -26,7 +26,7 @@ A trap exits its `failsafe` arm's code: HeapBadRequest 91, HeapOom 92, IntOverfl
 | MODULE | 139 | 7 | 3 | 129 | 124 | 15 |
 | OP | 159 | 0 | 87 | 72 | 157 | 2 |
 | TRAITS | 119 | 19 | 16 | 84 | 115 | 4 |
-| TYPE | 903 | 48 | 237 | 618 | 853 | 50 |
+| TYPE | 905 | 49 | 237 | 619 | 855 | 50 |
 | VERIFICATION | 716 | 11 | 146 | 559 | 473 | 243 |
 
 The line ranges extracted (each module declares its own with `covers()`; coverage
@@ -2567,7 +2567,8 @@ Tables whose rows are not claims:
 | `ty1396` | 1396 | example | “```nitpick” | The storage_driver extern example compiles. | `compile` |
 | `ty1419` | 1419 | rule | “The contract grammar remains parsed and is” | An `extern` method's contract (`fails on result < 0i32 with errno`) is parsed and refused, naming D-149. | `sh:0` |
 | `ty1428` | 1428 | example | “```llvm” | `Handle<T>` is { i64, i32 }: 16 bytes, alignment 8. | `run:0` |
-| `ty1439` | 1439 | example | “```llvm” | An arena is allocated with `alloc(N)` and a cast: `alloc(N) => arena<T>->` compiles. | `compile` |
+| `ty1439` | 1439 | example | “```llvm” (HUNT2); at `84f79d41` l.1780-1785: “```llvm”; also TYPE l.1781: “arena<T> is made by arena_make(cap)” | An arena is allocated with `alloc(N)` and a cast: `alloc(N) => arena<T>->` compiles. | `refuse:NITPICK-TYPE-009` (was `compile` at HUNT2) |
+| `ty1439b` | 1439 | example | at `84f79d41` l.1780-1785: “```llvm”; also TYPE l.1781: “arena<T> is made by arena_make(cap)”; also TYPE l.1782: “arena<int64>:a = arena_make(4i64);” | An arena is made by `arena_make(cap)`: `arena<int64>:a = arena_make(4i64);` compiles. | `compile` |
 | `ty1453` | 1453 | row | “\| `a.load()` \|” | `a.load()` on an `atomic<int32>` is native, sequentially consistent IR: `load atomic i32, ptr … seq_cst`. | `ir:(?s)^define [^@\n]*@"?(?:[\w$]+\.)*main"?\((?=(?:(?!\n\}).)*?load atomic i32, ptr [^,\n]+ seq_cst)` |
 | `ty1454` | 1454 | row | “\| `a.store(v)` \|” | `a.store(v)` on an `atomic<int32>` is native, sequentially consistent IR: `store atomic i32 …, ptr … seq_cst`. | `ir:(?s)^define [^@\n]*@"?(?:[\w$]+\.)*main"?\((?=(?:(?!\n\}).)*?store atomic i32 [^,\n]+, ptr [^,\n]+ seq_cst)` |
 | `ty1455` | 1455 | row | “\| `a.swap(v)` \|” | `a.swap(v)` on an `atomic<int32>` is native, sequentially consistent IR: `atomicrmw xchg ptr …, i32 … seq_cst`. | `ir:(?s)^define [^@\n]*@"?(?:[\w$]+\.)*main"?\((?=(?:(?!\n\}).)*?atomicrmw xchg ptr [^,\n]+, i32 [^,\n]+ seq_cst)` |
@@ -2685,7 +2686,8 @@ Tables whose rows are not claims:
 | `ty1742` | 1742 | rule | “%buffer = type { ptr, i64, i64 }” | A buffer parameter is `{ ptr, i64, i64 }`. | `ir:(?s)\A(?=.*?^define [^@\n]*@"?(?:[\w$]+\.)*m11b"?\(\{ ?ptr, i64, i64 ?\}(?=[\s,)]))` |
 | `ty1745` | 1745 | example | “```nitpick” (HUNT2); at `84f79d41` l.2128: “buf.ptr =>! wild int32->”; also BUILTIN l.135: “a plain address doesn't enter one with no cast” | The buffer example runs: 42 written as an int32 through `#ptr_add`, read back, and its low byte read through the ptr. | `refuse:NITPICK-BORROW-011` (was `run:0` at HUNT2) |
 | `ty1745b` | 1745 | example | at `84f79d41` l.2128-2132: “<-(#ptr_add<int32>(buf.ptr =>! wild int32->, 0i64)) = 42i32;” | The buffer example, as the reference now writes it, runs: 42 written as an int32 through `#ptr_add` of `buf.ptr =>! wild int32->`, read back, its low byte read through the ptr, a byte written by the checked place and a checked 4-byte view taken. | `run:0` |
-| `ty1754` | 1754 | rule | “`buffer_new(n)` — `int64 → buffer`, **never fails**” | `buffer_new(n)` gives n zeroed bytes with len == cap == n, and `.ptr` is a `uint8->`. | `run:0` |
+| `ty1754` | 1754 | rule | “`buffer_new(n)` — `int64 → buffer`, **never fails**” (HUNT2); at `84f79d41` l.2144-2145: “Members `.ptr` (`uint8->`, of WILD provenance”; also TYPE l.2145: “enters a plain binding only as `b.ptr =>! uint8->`” | `buffer_new(n)` gives n zeroed bytes with len == cap == n, and `.ptr` is a `uint8->`. | `refuse:NITPICK-TYPE-106` (was `run:0` at HUNT2) |
+| `ty1754b` | 1754 | rule | at `84f79d41` l.2144-2145: “Members `.ptr` (`uint8->`, of WILD provenance”; also TYPE l.2145: “enters a plain binding only as `b.ptr =>! uint8->`”; also TYPE l.2130: “uint8:b0 = buf.ptr[0i64];” | `buffer_new(n)` gives n zeroed bytes with len == cap == n, and `.ptr` enters a plain binding as `b.ptr =>! uint8->`; a byte reads zero through the header's own checked `b.ptr[5]` (TYPE l.2130). | `run:0` |
 | `ty1755` | 1755 | rule | “`n <= 0` is the EMPTY non-owning buffer” | `buffer_new(n)` for n <= 0 is the empty buffer: a null ptr and cap 0. | `run:0` |
 | `ty1756` | 1756 | rule | “Allocation failure traps” | A buffer_new the allocator cannot meet traps (2^50 bytes). | `run:42` |
 | `ty1757` | 1757 | rule | “The count is `int64` by declaration” | buffer_new's count is int64 by declaration: an int32 count is refused. | `refuse` |

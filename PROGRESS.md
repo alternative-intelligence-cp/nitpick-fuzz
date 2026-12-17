@@ -4090,6 +4090,25 @@ A fresh VM of the same kind as sessions 2–4: `.work/` did not exist.
   `as0307`, `as0437`, `cc0059`, `ty1439`, `ty1754`, `ty1942`, as `refused`, as the plan's F-4 and S109 said), and the same
   14 and 7 at `2e1cb4a`. Nothing else changed in `m10/`, `m11/` or any other claim.
 
+- **S114 — rule 177 as amended: the three owed rows `ty1439`, `ty1754`, `as0437`
+  (nitpick-libs_55's dispatch, worker t1-nfuzz-owed-w-0338, 2026-12-17 03:41 EST).** The re-coding chain left three of the
+  21 BOTH-REFUSED-DIFF rows, each failing at both pins as `refused`; top_15 ruled them (2026-12-16 23:2x, `t15_rulings54.txt`)
+  and the compiler manager confirmed `as0437`'s spelling (`management_171`, rulings l.71699). `ty1439` is a SUBJECT
+  re-code (TYPE l.1780-1785 retires the claim: an arena is made by `arena_make(cap)`): its program stays and its
+  expectation is `refuse:NITPICK-TYPE-009`, the census's code at the subject's site (the cast, 9:37), measured at
+  `84f79d41` (no reference line names the code); the new `ty1439b` (`compile`, written first) is `arena_make(4i64)`.
+  `ty1754` is a SUBJECT re-code (TYPE l.2144-2145 changes the claim: `.ptr` enters a plain binding only as
+  `b.ptr =>! uint8->`): `refuse:NITPICK-TYPE-106` at its `uint8->:p = b.ptr;` (14:18), the second TYPE-106 at 15:10; the
+  new `ty1754b` (`run:0`, written first) binds `b.ptr =>! uint8->`, `discard(p)`, and keeps the zero-byte check through
+  the header's own `b.ptr[5i64]` because the pin names that spelling (TYPE l.2130). `as0437` is INCIDENTAL: through
+  `refix` its cast is spelled `p =>! wild int8->` (MEMORY l.168, DEF-423; AST l.470's example is stale), `compile` kept.
+  The generators (`type3.py`, `type4.py`, `ast.py`) carry the changes; regenerated (3396 claims, 0 errors). Controls: the
+  grep per program; `diff -rq` of `m10/` and `m11/` against `df0df1f` lists exactly the 7 named paths (`m11/CLAIMS.md`,
+  `m11/EXPECT.tsv`, the five programs; `m10/` none), written before the generators were edited; one byte planted in
+  `m11/programs/ct0100.npk` showed one more path and, removed, the 7 again. Run at `84f79d41` (LLVM 20.1.8, the runner's
+  judge): the five AGREE. At `2e1cb4a`, for the record: four AGREE and `ty1754` DISAGREES as `other_code` (TYPE-097 there).
+  Nothing else changed in `m10/`, `m11/` or any other claim.
+
 ## Log
 
 - 2026-09-25 (session 1, this branch): started at M0.1 with nothing ticked.
@@ -4447,3 +4466,8 @@ A fresh VM of the same kind as sessions 2–4: `.work/` did not exist.
   of the 8 masked rows `ct0030c`, `ty1633`, `ty1634`, `ty1634b`, `ty1647`, `ty1649`, `ty1651b`, `ty1653` through
   `refix` (top_15's P-4 (i)); each refused at both pins with its subject's code alone; the 21 other rows unchanged and
   run; regenerated; the changed paths equal the 8 named; `KNOWN_DEFECTS.md` records them; S113.
+
+- 2026-12-17 (nitpick-libs_55's worker, rule 177 as amended, the owed rows): re-coded `ty1439` (`refuse:NITPICK-TYPE-009`)
+  and `ty1754` (`refuse:NITPICK-TYPE-106`) as a retired and a changed claim with new rows `ty1439b` and `ty1754b`, and
+  re-spelled `as0437` through `refix` (`p =>! wild int8->`, `compile`); the five AGREE at `84f79d41`; regenerated; the
+  changed paths equal the 7 named; `KNOWN_DEFECTS.md` records them; S114.

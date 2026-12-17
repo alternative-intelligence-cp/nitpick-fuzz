@@ -590,11 +590,27 @@ claim("ty1428", D, 1428, "```llvm", "example",
       expect="run:0", src=layout(["Handle<int64>"], 16, 8), wrong=layout_wrong("Handle<int64>", 16, 8))
 claim("ty1439", D, 1439, "```llvm", "example",
       "An arena is allocated with `alloc(N)` and a cast: `alloc(N) => arena<T>->` compiles.",
-      expect="compile",
+      # rule 177 as amended, SUBJECT branch (top_15's rulings 2026-12-16 23:2x, t15_rulings54.txt): TYPE l.1780-1785 at
+      # the pin retires the claim (an arena is made by `arena_make(cap)`); the code is the census's (fz_moved.tsv),
+      # at the subject's site, the cast (9:37); measured at 84f79d41 (census), no reference line names the code
+      expect="refuse:NITPICK-TYPE-009",
+      pin=dict(commit="84f79d41", line=1780, last=1785, quote="```llvm", was="compile",
+               also=[dict(line=1781, quote="arena<T> is made by arena_make(cap)")]),
+      note="measured at 84f79d41 (census); no reference line names the code",
       src=prog_("""    arena<int64>->:a = alloc(64i64) => arena<int64>->;
     discard(a);
     exit 0i32;"""),
       wrong="refused (another way to make an arena)")
+claim("ty1439b", D, 1439, "```llvm", "example",
+      "An arena is made by `arena_make(cap)`: `arena<int64>:a = arena_make(4i64);` compiles.",
+      expect="compile",
+      pin=dict(commit="84f79d41", line=1780, last=1785, only=True,
+               also=[dict(line=1781, quote="arena<T> is made by arena_make(cap)"),
+                     dict(line=1782, quote="arena<int64>:a = arena_make(4i64);")]),
+      src=prog_("""    arena<int64>:a = arena_make(4i64);
+    discard(a);
+    exit 0i32;"""),
+      wrong="refused: the reference's own spelling of making an arena")
 
 # ================================================================== 13. atomics
 ATOM = """    atomic<int32>:c = 0i32;

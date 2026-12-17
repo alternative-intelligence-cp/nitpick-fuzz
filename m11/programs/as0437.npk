@@ -10,7 +10,7 @@ func:v8 = int8(int8:x) never fails { pass x; };
 func:main = int32(cstring[]:_~argv) {
     int8:b = raw v8(1i8);
     int8->:p = @b;
-    wild int8->:w = p => wild int8->;
+    wild int8->:w = p =>! wild int8->;
     discard(w);
     exit 0i32;
 };
