@@ -1,5 +1,19 @@
 # nitpick-fuzz
 
+> **⚠ Experimental. Not for production use.** Nitpick is a work in progress and
+> will stay unstable for a while. The language, the compiler, what it emits and
+> every library built on it, this one included, can change at any time, with no
+> compatibility promise. Don't build anything on it that you need to keep
+> working, and don't use it anywhere a failure would matter.
+>
+> **The compiler this library is built with has known open faults,** some of
+> them memory-safety faults: a correct program miscompiled, or a wrong one
+> accepted. The open ones are listed in the compiler's
+> [Issues](https://github.com/alternative-intelligence-cp/nitpick/issues?q=is%3Aopen+label%3Afault)
+> and, in full, in its register
+> [`meta/roadmap/OPEN_DECISIONS.md`](https://github.com/alternative-intelligence-cp/nitpick/blob/main/meta/roadmap/OPEN_DECISIONS.md).
+> Safety is the design goal, not yet a guarantee.
+
 A systematic hunt for **memory-safety defects in the Nitpick compiler**: programs
 the compiler *accepts* that then read freed memory, free twice, write read-only
 memory, or behave differently at `-O0` and `-O2`.
